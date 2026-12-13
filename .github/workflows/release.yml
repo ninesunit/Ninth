@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ninth-ipa
+          path: dist
+
+      - name: Release notes from docs/PLAN.md
+        run: |
+          awk '/<!-- release-notes:start -->/{f=1;next}/<!-- release-notes:end -->/{f=0}f' docs/PLAN.md > notes.md
+          echo "" >> notes.md
+          echo "**Install:** download \`${{ needs.build.outputs.ipa_name }}\` below on your iPhone and open it in FlareStore. If FlareStore can't sign it, try the \`-nowidgets\` IPA." >> notes.md
+          cat notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Ninth ${{ github.ref_name }}
+          body_path: notes.md
+          files: dist/*.ipa
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}

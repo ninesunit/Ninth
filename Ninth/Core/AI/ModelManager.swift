@@ -1,0 +1,268 @@
+import Foundation
+import Observation
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// UI-facing owner of the local model: download, import, load/unload, benchmark.
+@MainActor
+@Observable
+final class ModelManager {
+    enum State: Equatable {
+        case idle
+        case downloading(Double, String)
+        case verifying(Double)
+        case loading
+        case loaded
+        case generating
+        case failed(String)
+    }
+
+    private(set) var state: State = .idle
+    private(set) var loadedInfo: LoadedModelInfo?
+    private(set) var lastStats: GenerationStats?
+    private(set) var lastOutput: String = ""
+    private(set) var memoryBeforeLoad: MemorySnapshot?
+    private(set) var memoryAfterLoad: MemorySnapshot?
+    private(set) var installedFiles: [URL] = []
+
+    /// Model chosen in the AI lab; persisted.
+    var selectedModelID: String {
+        didSet { UserDefaults.standard.set(selectedModelID, forKey: "ai.selectedModel") }
+    }
+
+    let engine = LlamaEngine()
+    private let flags: FeatureFlags
+    private var downloader: ModelDownloader?
+    private var activeTask: Task<Void, Never>?
+
+    init(flags: FeatureFlags) {
+        self.flags = flags
+        self.selectedModelID = UserDefaults.standard.string(forKey: "ai.selectedModel") ?? ModelCatalog.defaultModel.id
+        refreshInstalled()
+        observeMemoryWarnings()
+    }
+
+    var selectedSpec: ModelSpec { ModelCatalog.spec(id: selectedModelID) ?? ModelCatalog.defaultModel }
+
+    var isBusy: Bool {
+        switch state {
+        case .downloading, .verifying, .loading, .generating: true
+        default: false
+        }
+    }
+
+    // MARK: - Files
+
+    /// GGUFs in Application Support/Models plus any dropped into Documents via the Files app.
+    func refreshInstalled() {
+        let fm = FileManager.default
+        var urls: [URL] = []
+        for dir in [Paths.models, Paths.documents] {
+            let items = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            urls += items.filter { $0.pathExtension.lowercased() == "gguf" }
+        }
+        installedFiles = urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    func isInstalled(_ spec: ModelSpec) -> Bool {
+        FileManager.default.fileExists(atPath: spec.localURL.path)
+    }
+
+    func delete(_ url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+            Log.notice("Deleted model \(url.lastPathComponent)", category: "model")
+        } catch {
+            Log.error("Couldn't delete \(url.lastPathComponent): \(error.localizedDescription)", category: "model")
+        }
+        refreshInstalled()
+    }
+
+    /// Copy a .gguf picked in the Files app into Application Support/Models.
+    func importModel(from url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let dest = Paths.models.appendingPathComponent(url.lastPathComponent)
+        do {
+            if FileManager.default.fileExists(atPath: dest.path) { try FileManager.default.removeItem(at: dest) }
+            try FileManager.default.copyItem(at: url, to: dest)
+            Log.notice("Imported model \(url.lastPathComponent)", category: "model")
+        } catch {
+            state = .failed("Import failed: \(error.localizedDescription)")
+            Log.error("Import failed: \(error.localizedDescription)", category: "model")
+        }
+        refreshInstalled()
+    }
+
+    // MARK: - Download
+
+    func download(_ spec: ModelSpec) {
+        guard !isBusy else { return }
+        let downloader = ModelDownloader()
+        self.downloader = downloader
+        state = .downloading(0, "Starting…")
+        Log.info("Downloading \(spec.displayName) from \(spec.downloadURL.host() ?? "?")", category: "model")
+        setIdleTimerDisabled(true)
+
+        activeTask = Task { [weak self] in
+            do {
+                _ = try await downloader.download(spec, progress: { p in
+                    Task { @MainActor [weak self] in
+                        let detail = "\(DeviceStats.format(UInt64(max(0, p.receivedBytes)))) of \(DeviceStats.format(UInt64(max(0, p.expectedBytes))))"
+                        self?.state = .downloading(p.fraction, detail)
+                    }
+                }, hashing: { fraction in
+                    Task { @MainActor [weak self] in self?.state = .verifying(fraction) }
+                })
+                self?.finishBusy(.idle)
+            } catch is CancellationError {
+                self?.finishBusy(.idle)
+            } catch {
+                Log.error("Download failed: \(error.localizedDescription)", category: "model")
+                self?.finishBusy(.failed(error.localizedDescription))
+            }
+        }
+    }
+
+    func cancel() {
+        downloader?.cancel()
+        activeTask?.cancel()
+        Log.notice("Cancelled current model task", category: "model")
+    }
+
+    // MARK: - Load / unload
+
+    func load(url: URL) {
+        guard !isBusy else { return }
+        guard flags.isOn(.localLLM) else {
+            state = .failed("Local AI is turned off in Debug › Feature flags.")
+            return
+        }
+        state = .loading
+        memoryBeforeLoad = MemorySnapshot.current()
+        CrashBreadcrumbs.shared.note(activity: "loading model \(url.lastPathComponent)")
+        Log.info("Loading \(url.lastPathComponent). Memory before: \(memoryBeforeLoad?.summary ?? "?")", category: "ai")
+
+        var options = LlamaEngine.LoadOptions()
+        options.gpuLayers = flags.isOn(.metalOffload) ? -1 : 0
+        let name = url.deletingPathExtension().lastPathComponent
+
+        activeTask = Task { [weak self, engine] in
+            do {
+                let info = try await engine.load(path: url.path, name: name, options: options)
+                guard let self else { return }
+                self.loadedInfo = info
+                self.memoryAfterLoad = MemorySnapshot.current()
+                CrashBreadcrumbs.shared.note(activity: "model loaded \(name)")
+                Log.notice(String(format: "Loaded %@ in %.1fs (%@). Memory after: %@", info.description, info.loadSeconds, info.gpuLayers != 0 ? "Metal" : "CPU", self.memoryAfterLoad?.summary ?? "?"), category: "ai")
+                self.finishBusy(.loaded)
+            } catch {
+                Log.error("Model load failed: \(error.localizedDescription)", category: "ai")
+                CrashBreadcrumbs.shared.note(activity: "model load failed")
+                self?.finishBusy(.failed(error.localizedDescription))
+            }
+        }
+    }
+
+    func unload(reason: String = "manual") {
+        activeTask?.cancel()
+        Task { [engine] in await engine.unload() }
+        loadedInfo = nil
+        state = .idle
+        CrashBreadcrumbs.shared.note(activity: "model unloaded (\(reason))")
+        Log.notice("Model unloaded (\(reason))", category: "ai")
+    }
+
+    // MARK: - Generate
+
+    static let benchmarkMessages: [ChatMessage] = [
+        ChatMessage(role: .system, content: "You are Ninth, the second self of a uni student called Nines in Malaysia. You talk casually, a bit cheeky, warm, never corporate. Keep answers short."),
+        ChatMessage(role: .user, content: "Introduce yourself in two sentences, then give me one tiny thing to do today."),
+    ]
+
+    func run(prompt: String? = nil, maxTokens: Int = 128) {
+        guard loadedInfo != nil, !isBusy else { return }
+        var messages = ModelManager.benchmarkMessages
+        if let prompt, !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            messages[1] = ChatMessage(role: .user, content: prompt)
+        }
+        var options = GenerationOptions()
+        options.maxTokens = maxTokens
+        lastOutput = ""
+        state = .generating
+        CrashBreadcrumbs.shared.note(activity: "generating")
+
+        activeTask = Task { [weak self, engine] in
+            do {
+                for try await event in engine.generate(messages: messages, options: options) {
+                    guard let self else { return }
+                    switch event {
+                    case .token(let text):
+                        self.lastOutput += text
+                    case .finished(let stats):
+                        self.lastStats = stats
+                        Log.notice("Generation: \(stats.summary)", category: "ai")
+                    }
+                }
+                self?.finishBusy(.loaded)
+            } catch is CancellationError {
+                self?.finishBusy(.loaded)
+            } catch {
+                Log.error("Generation failed: \(error.localizedDescription)", category: "ai")
+                self?.finishBusy(.failed(error.localizedDescription))
+            }
+        }
+    }
+
+    // MARK: - Status text (debug screen + bug reports)
+
+    var statusSummary: String {
+        var lines: [String] = []
+        lines.append("- Selected: \(selectedSpec.displayName)")
+        lines.append("- Installed files: \(installedFiles.map(\.lastPathComponent).joined(separator: ", ").ifEmpty("none"))")
+        lines.append("- State: \(String(describing: state))")
+        if let info = loadedInfo {
+            lines.append("- Loaded: \(info.description), \(DeviceStats.format(info.fileBytes)), ctx \(info.contextLength), \(info.gpuLayers != 0 ? "Metal" : "CPU"), load \(String(format: "%.1f", info.loadSeconds))s")
+        } else {
+            lines.append("- Loaded: no")
+        }
+        if let before = memoryBeforeLoad { lines.append("- Memory before load: \(before.summary)") }
+        if let after = memoryAfterLoad { lines.append("- Memory after load: \(after.summary)") }
+        if let stats = lastStats { lines.append("- Last run: \(stats.summary)") }
+        return lines.joined(separator: "\n")
+    }
+
+    // MARK: - Private
+
+    private func finishBusy(_ newState: State) {
+        state = newState
+        downloader = nil
+        setIdleTimerDisabled(false)
+        refreshInstalled()
+    }
+
+    private func setIdleTimerDisabled(_ disabled: Bool) {
+        #if canImport(UIKit)
+        UIApplication.shared.isIdleTimerDisabled = disabled
+        #endif
+    }
+
+    private func observeMemoryWarnings() {
+        #if canImport(UIKit)
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                Log.warning("Memory warning. \(MemorySnapshot.current().summary)", category: "ai")
+                if self.loadedInfo != nil, self.flags.isOn(.unloadModelOnMemoryWarning), self.state != .generating {
+                    self.unload(reason: "memory warning")
+                }
+            }
+        }
+        #endif
+    }
+}
+
+extension String {
+    func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
+}

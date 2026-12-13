@@ -1,0 +1,133 @@
+# XcodeGen spec for Ninth. CI runs `xcodegen generate`; never commit the .xcodeproj.
+name: Ninth
+
+options:
+  bundleIdPrefix: com.ninesunit
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Injected by CI (short git SHA). Shown in Settings + bug reports.
+    NINTH_BUILD_SHA: "local"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    # llama.xcframework (built by scripts/build-llama.sh) lives here.
+    FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor"
+
+targets:
+  Ninth:
+    type: application
+    platform: iOS
+    sources:
+      - path: Ninth
+        excludes:
+          - "Info.plist"
+          - "Entitlements/**"
+      - path: Shared
+    info:
+      path: Ninth/Info.plist
+      properties:
+        CFBundleDisplayName: Ninth
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NinthBuildSHA: "$(NINTH_BUILD_SHA)"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        # Lets Nines drop .gguf models into "On My iPhone > Ninth" via the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSSupportsLiveActivities: true
+        NSHealthShareUsageDescription: "Ninth reads workouts, steps and sleep so your creature can grow when you move. Nothing leaves your phone."
+        NSHealthUpdateUsageDescription: "Ninth doesn't write to Health yet."
+        NSCalendarsFullAccessUsageDescription: "Ninth reads your calendar to know your classes and what's coming up."
+        NSRemindersFullAccessUsageDescription: "Ninth can turn captured tasks into Reminders."
+        NSSpeechRecognitionUsageDescription: "Ninth transcribes your voice notes on-device."
+        NSMicrophoneUsageDescription: "Ninth records voice notes when you hold the capture button."
+        NSCameraUsageDescription: "Ninth reads timetables and deadlines from photos."
+        NSPhotoLibraryUsageDescription: "Ninth reads timetables and deadlines from screenshots."
+        NSLocationWhenInUseUsageDescription: "Ninth uses your location for leave-by times and weather."
+        NSFaceIDUsageDescription: "Ninth can lock private sections with Face ID."
+    entitlements:
+      path: Ninth/Entitlements/Ninth.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ninesunit.ninth
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.kernel.increased-memory-limit: true
+    dependencies:
+      - target: NinthWidgets
+        embed: true
+        codeSign: false
+      - framework: Vendor/llama.xcframework
+        embed: true
+        codeSign: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth
+        PRODUCT_NAME: Ninth
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        SWIFT_EMIT_LOC_STRINGS: YES
+    scheme:
+      testTargets:
+        - NinthTests
+      gatherCoverageData: false
+
+  NinthWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NinthWidgets
+        excludes:
+          - "Info.plist"
+          - "NinthWidgets.entitlements"
+      - path: Shared
+    info:
+      path: NinthWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Ninth
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: NinthWidgets/NinthWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ninesunit.ninth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth.widgets
+        PRODUCT_NAME: NinthWidgets
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        SKIP_INSTALL: YES
+
+  NinthTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NinthTests
+    dependencies:
+      - target: Ninth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ninth.app/Ninth"
+        BUNDLE_LOADER: "$(TEST_HOST)"

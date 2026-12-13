@@ -1,0 +1,152 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "Assets-src/**"
+      - "addons-library/**"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "Assets-src/**"
+      - "addons-library/**"
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      ipa_name:
+        description: "File name of the main IPA"
+        value: ${{ jobs.build.outputs.ipa_name }}
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' && !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    outputs:
+      ipa_name: ${{ steps.package.outputs.ipa_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tool versions
+        run: |
+          xcodebuild -version
+          swift --version
+          sw_vers
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Read llama.cpp tag
+        id: llama
+        run: |
+          echo "tag=$(tr -d '[:space:]' < scripts/llama-version.txt)" >> "$GITHUB_OUTPUT"
+          echo "xcode=$(xcodebuild -version | head -1 | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache llama.xcframework
+        id: llama-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            Vendor/llama.xcframework
+            Vendor/llama.tag
+          key: llama-${{ steps.llama.outputs.tag }}-${{ steps.llama.outputs.xcode }}-v1
+
+      - name: Build llama.xcframework (cache miss only)
+        if: steps.llama-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-llama.sh
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Cache SPM + DerivedData
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            build/SourcePackages
+          key: spm-${{ steps.llama.outputs.xcode }}-${{ hashFiles('project.yml') }}
+          restore-keys: spm-${{ steps.llama.outputs.xcode }}-
+
+      - name: Version info
+        id: version
+        run: |
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          MARKETING="$(grep -E '^\s+MARKETING_VERSION:' project.yml | head -1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "marketing=$MARKETING" >> "$GITHUB_OUTPUT"
+          echo "build_number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Version $MARKETING ($GITHUB_RUN_NUMBER) $SHORT_SHA"
+
+      - name: Unit tests (iOS Simulator)
+        run: |
+          set -o pipefail
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          ios=[(k,v) for k,v in d.items() if "iOS" in k]
+          ios.sort(key=lambda kv: [int(x) for x in kv[0].split("iOS-")[-1].split("-")], reverse=True)
+          for k,v in ios:
+              for dev in v:
+                  if dev["name"].startswith("iPhone"):
+                      print(dev["udid"]); sys.exit(0)
+          ')"
+          echo "Testing on simulator $UDID"
+          xcodebuild test \
+            -project Ninth.xcodeproj -scheme Ninth \
+            -destination "id=$UDID" \
+            -derivedDataPath build/test \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build/test.log | grep -E "error:|warning: .*Ninth/|Test Case .* (passed|failed)|Executed|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" build/test.log
+
+      - name: Build unsigned archive (device)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Ninth.xcodeproj -scheme Ninth \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/device \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -archivePath build/Ninth.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ steps.version.outputs.build_number }} \
+            NINTH_BUILD_SHA=${{ steps.version.outputs.short_sha }} \
+            | tee build/archive.log | grep -E "error:|\*\* ARCHIVE" || true
+          grep -q "\*\* ARCHIVE SUCCEEDED \*\*" build/archive.log
+
+      - name: Package IPA
+        id: package
+        run: |
+          NAME="Ninth-${{ steps.version.outputs.marketing }}-${{ steps.version.outputs.short_sha }}"
+          ./scripts/package-ipa.sh build/Ninth.xcarchive "build/$NAME.ipa" "build/$NAME-nowidgets.ipa"
+          echo "ipa_name=$NAME.ipa" >> "$GITHUB_OUTPUT"
+          ls -la build/*.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ninth-ipa
+          path: build/*.ipa
+          retention-days: 30
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build/*.log
+          retention-days: 7
