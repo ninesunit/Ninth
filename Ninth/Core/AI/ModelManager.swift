@@ -105,16 +105,22 @@ final class ModelManager {
         Log.info("Downloading \(spec.displayName) from \(spec.downloadURL.host() ?? "?")", category: "model")
         setIdleTimerDisabled(true)
 
+        // Progress callbacks arrive on URLSession's queue; hop to the main actor.
+        let onProgress: @Sendable (ModelDownloader.Progress) -> Void = { [weak self] p in
+            guard let self else { return }
+            Task { @MainActor in
+                let detail = "\(DeviceStats.format(UInt64(max(0, p.receivedBytes)))) of \(DeviceStats.format(UInt64(max(0, p.expectedBytes))))"
+                self.state = .downloading(p.fraction, detail)
+            }
+        }
+        let onHashing: @Sendable (Double) -> Void = { [weak self] fraction in
+            guard let self else { return }
+            Task { @MainActor in self.state = .verifying(fraction) }
+        }
+
         activeTask = Task { [weak self] in
             do {
-                _ = try await downloader.download(spec, progress: { p in
-                    Task { @MainActor [weak self] in
-                        let detail = "\(DeviceStats.format(UInt64(max(0, p.receivedBytes)))) of \(DeviceStats.format(UInt64(max(0, p.expectedBytes))))"
-                        self?.state = .downloading(p.fraction, detail)
-                    }
-                }, hashing: { fraction in
-                    Task { @MainActor [weak self] in self?.state = .verifying(fraction) }
-                })
+                _ = try await downloader.download(spec, progress: onProgress, hashing: onHashing)
                 self?.finishBusy(.idle)
             } catch is CancellationError {
                 self?.finishBusy(.idle)
