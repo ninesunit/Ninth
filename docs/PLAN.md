@@ -4,7 +4,7 @@
 
 ## Current status
 
-**Phase 0 — Pipeline & probes: code written, waiting on first CI build + on-device test.**
+**Phase 0 — Pipeline & probes: built and green in CI; waiting on Nines' on-device test.**
 
 | Item | Status |
 |---|---|
@@ -21,20 +21,27 @@
 | AI Lab: download / import GGUF, SHA256 check, load, run, tokens/sec, RAM | ✅ written |
 | Widget (small/medium) + test Live Activity | ✅ written |
 | Pin model SHA256s in `ModelCatalog.swift` (from *Model hashes* workflow) | ✅ done |
-| First green CI run | ⏳ next |
+| First green CI run (20 unit tests pass, device archive, 2 IPAs ~4.7 MB) | ✅ done |
 | Nines installs + runs the Phase 0 checklist | ⏳ waiting |
 | Confirm memory limit + tokens/sec on iPhone 15 under FlareStore signing | ⏳ waiting |
 
 ## What's next
 
-1. Get CI green (first run builds llama.cpp from source, ~10–20 min; later runs use the cache).
-2. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
+1. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
    sends screenshots / the bug report.
-3. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
+2. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
    Live Activities) in `docs/DECISIONS.md`, adjust feature flags.
-4. Tag `v0.1.0`.
-5. Phase 1 needs answers to CLAUDE.md §15 items 1–4 (starter names/themes, creature style,
+3. Create `main` from this branch, then tag `v0.1.0` (GitHub Release with the IPA).
+4. Phase 1 needs answers to CLAUDE.md §15 items 1–4 (starter names/themes, creature style,
    art style, UI vibe) before the creature + Home design work starts.
+
+## Notes from the CI bring-up
+
+- llama.cpp `b13209`'s `build-xcframework.sh` forgets `libvendor-wuffs.a`; `scripts/build-llama.sh`
+  patches it in (no-op once fixed upstream). The framework is cached right after it builds.
+- CI timings: first build ~25 min (llama.cpp from source), cached builds ~12 min.
+- In the simulator test run, the probe reported "Missing com.apple.developer.healthkit
+  entitlement" and carried on — the graceful-degradation path works.
 
 ## Phase checklist (from CLAUDE.md §14)
 
