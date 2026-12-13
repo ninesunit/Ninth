@@ -4,7 +4,7 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
-## 2026-12-13 — ADR-0007: Model integrity check without a pinned hash (temporary)
+## 2026-12-13 — ADR-0007: Model integrity check (pinned hash, header fallback)
 
 **Context.** CLAUDE.md asks for a SHA256 check after the model download. The session that
 wrote Phase 0 couldn't reach huggingface.co to read the official hashes.
@@ -14,8 +14,9 @@ wrote Phase 0 couldn't reach huggingface.co to read the official hashes.
 LFS SHA256). If neither exists the file is kept and logged as "unverified". A manual
 *Model hashes* workflow prints the official hashes so they can be pinned.
 
-**Consequences.** Pin the hashes as soon as the workflow has run; after that the pinned
-hash always wins.
+**Consequences.** The workflow has run and all three catalog models now have pinned
+hashes (pinned always wins). The header fallback only matters for models added later
+without a pinned hash. Re-run *Model hashes* when adding a model.
 
 ---
 

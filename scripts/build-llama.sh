@@ -23,6 +23,16 @@ echo "Cloning llama.cpp $TAG..."
 git clone --depth 1 --branch "$TAG" https://github.com/ggml-org/llama.cpp "$WORK/llama.cpp"
 
 cd "$WORK/llama.cpp"
+# Upstream bug (seen at b13209): libmtmd.a needs vendor/wuffs, but the script doesn't
+# add libvendor-wuffs.a to the combined library -> "Undefined symbols _wuffs_image_*".
+# Add it if it's missing. No-op once upstream fixes the script.
+if ! grep -q 'libvendor-wuffs.a' build-xcframework.sh; then
+  echo "Patching build-xcframework.sh to link libvendor-wuffs.a"
+  sed -i '' 's#^\( *\)"\${base_dir}/\${build_dir}/vendor/hash/\${release_dir}/libvendor-hash.a"#&\
+\1"${base_dir}/${build_dir}/vendor/wuffs/${release_dir}/libvendor-wuffs.a"#' build-xcframework.sh
+  grep -n 'libvendor-' build-xcframework.sh
+fi
+
 # Only the two slices we need (iOS device + simulator); upstream defaults otherwise.
 ./build-xcframework.sh ios-sim ios-device
 

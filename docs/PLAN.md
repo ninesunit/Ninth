@@ -20,7 +20,7 @@
 | Rolling file log + crash breadcrumbs + MetricKit crash reports | ✅ written |
 | AI Lab: download / import GGUF, SHA256 check, load, run, tokens/sec, RAM | ✅ written |
 | Widget (small/medium) + test Live Activity | ✅ written |
-| Pin model SHA256s in `ModelCatalog.swift` (run *Model hashes* workflow) | ⏳ next |
+| Pin model SHA256s in `ModelCatalog.swift` (from *Model hashes* workflow) | ✅ done |
 | First green CI run | ⏳ next |
 | Nines installs + runs the Phase 0 checklist | ⏳ waiting |
 | Confirm memory limit + tokens/sec on iPhone 15 under FlareStore signing | ⏳ waiting |
@@ -28,13 +28,12 @@
 ## What's next
 
 1. Get CI green (first run builds llama.cpp from source, ~10–20 min; later runs use the cache).
-2. Pin model hashes from the *Model hashes* workflow.
-3. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
+2. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
    sends screenshots / the bug report.
-4. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
+3. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
    Live Activities) in `docs/DECISIONS.md`, adjust feature flags.
-5. Tag `v0.1.0`.
-6. Phase 1 needs answers to CLAUDE.md §15 items 1–4 (starter names/themes, creature style,
+4. Tag `v0.1.0`.
+5. Phase 1 needs answers to CLAUDE.md §15 items 1–4 (starter names/themes, creature style,
    art style, UI vibe) before the creature + Home design work starts.
 
 ## Phase checklist (from CLAUDE.md §14)

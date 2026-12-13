@@ -7,8 +7,8 @@ struct ModelSpec: Identifiable, Sendable, Codable, Hashable {
     var displayName: String
     var fileName: String
     var downloadURL: URL
-    /// Pinned SHA256 (lowercase hex). When nil, the hash Hugging Face reports
-    /// in the download response (X-Linked-Etag) is used instead.
+    /// Pinned SHA256 (lowercase hex), from the "Model hashes" workflow (Hugging Face API).
+    /// When nil, the hash Hugging Face reports in the download (X-Linked-Etag) is used.
     var sha256: String?
     /// Approximate size, for the "this will download X" prompt.
     var approxBytes: Int64
@@ -24,8 +24,8 @@ enum ModelCatalog {
         displayName: "Qwen2.5 1.5B Instruct (Q4_K_M)",
         fileName: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
         downloadURL: URL(string: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf")!,
-        sha256: nil,
-        approxBytes: 1_120_000_000,
+        sha256: "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+        approxBytes: 1_117_320_736,
         contextLength: 4096,
         note: "Default. Best quality that comfortably fits an iPhone 15."
     )
@@ -35,8 +35,8 @@ enum ModelCatalog {
         displayName: "Llama 3.2 1B Instruct (Q4_K_M)",
         fileName: "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
         downloadURL: URL(string: "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf")!,
-        sha256: nil,
-        approxBytes: 810_000_000,
+        sha256: "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
+        approxBytes: 807_694_464,
         contextLength: 4096,
         note: "Fallback if memory is tight."
     )
@@ -46,8 +46,8 @@ enum ModelCatalog {
         displayName: "Qwen2.5 0.5B Instruct (Q4_K_M)",
         fileName: "qwen2.5-0.5b-instruct-q4_k_m.gguf",
         downloadURL: URL(string: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf")!,
-        sha256: nil,
-        approxBytes: 400_000_000,
+        sha256: "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        approxBytes: 491_400_032,
         contextLength: 4096,
         note: "Tiny and fast. Good for quick tests; weaker answers."
     )
