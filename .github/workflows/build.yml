@@ -52,7 +52,7 @@ jobs:
         id: llama
         run: |
           echo "tag=$(tr -d '[:space:]' < scripts/llama-version.txt)" >> "$GITHUB_OUTPUT"
-          echo "xcode=$(xcodebuild -version | head -1 | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+          echo "xcode=$(xcodebuild -version | sed -n 1p | tr ' ' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Restore llama.xcframework
         id: llama-cache

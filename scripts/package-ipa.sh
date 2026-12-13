@@ -9,8 +9,9 @@
 # replaces this signature with a real one when it installs the app.
 set -euo pipefail
 
-ARCHIVE="$1"; OUT="$2"; OUT_LITE="$3"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+abspath() { mkdir -p "$(dirname "$1")"; echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+ARCHIVE="$1"; OUT="$(abspath "$2")"; OUT_LITE="$(abspath "$3")"
 APP="$ARCHIVE/Products/Applications/Ninth.app"
 [[ -d "$APP" ]] || { echo "No app at $APP"; exit 1; }
 
@@ -37,8 +38,8 @@ make_ipa() {
   codesign -f -s - --entitlements "$ROOT/Ninth/Entitlements/Ninth.entitlements" "$app"
   codesign -d --entitlements - "$app" || true
 
-  mkdir -p "$(dirname "$out")"
-  (cd "$stage" && zip -qry "$(cd "$(dirname "$out")" && pwd)/$(basename "$out")" Payload)
+  rm -f "$out"
+  (cd "$stage" && zip -qry "$out" Payload)
   echo "Wrote $out ($(du -h "$out" | cut -f1))"
 }
 
