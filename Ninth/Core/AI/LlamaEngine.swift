@@ -36,18 +36,41 @@ actor LlamaEngine: LanguageModel {
     private let queue = DispatchSerialQueue(label: "com.ninesunit.ninth.llama", qos: .userInitiated)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    private var model: OpaquePointer?
-    private var context: OpaquePointer?
-    private var vocab: OpaquePointer?
+    /// Owns the llama.cpp pointers and frees them when released. Only touched on the
+    /// actor's queue; @unchecked Sendable so the actor's deinit doesn't need to reach in.
+    private final class Handles: @unchecked Sendable {
+        var model: OpaquePointer?
+        var context: OpaquePointer?
+        var vocab: OpaquePointer?
+
+        func free() {
+            if let context { llama_free(context) }
+            if let model { llama_model_free(model) }
+            context = nil
+            model = nil
+            vocab = nil
+        }
+
+        deinit { free() }
+    }
+
+    private let handles = Handles()
+    private var model: OpaquePointer? {
+        get { handles.model }
+        set { handles.model = newValue }
+    }
+    private var context: OpaquePointer? {
+        get { handles.context }
+        set { handles.context = newValue }
+    }
+    private var vocab: OpaquePointer? {
+        get { handles.vocab }
+        set { handles.vocab = newValue }
+    }
     private var loadedInfo: LoadedModelInfo?
     private var batchSize: Int32 = 512
 
     init() {}
-
-    deinit {
-        if let context { llama_free(context) }
-        if let model { llama_model_free(model) }
-    }
 
     // MARK: - Loading
 
@@ -102,11 +125,7 @@ actor LlamaEngine: LanguageModel {
     func unload() async { unloadSync() }
 
     private func unloadSync() {
-        if let context { llama_free(context) }
-        if let model { llama_model_free(model) }
-        context = nil
-        model = nil
-        vocab = nil
+        handles.free()
         loadedInfo = nil
     }
 
