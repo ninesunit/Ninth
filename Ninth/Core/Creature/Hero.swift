@@ -188,7 +188,7 @@ enum HeroMath {
             let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: day)
             return "w\(c.yearForWeekOfYear ?? 0)-\(c.weekOfYear ?? 0):\(q.id)"
         }
-        return "\(NoteDate.format(day)):\(q.id)"
+        return "\(NoteDate.format(day, includeTime: false)):\(q.id)"
     }
 
     // MARK: Achievements
