@@ -24,14 +24,7 @@ struct HomeView: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape") }
-                    .accessibilityLabel("Settings")
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .refreshable { await container.refresh() }
         .sheet(isPresented: $showCapture) {
             CaptureSheet(startWithVoice: captureWithVoice)
@@ -41,12 +34,22 @@ struct HomeView: View {
     // MARK: Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(Greeting.line(for: Date())).font(.title.bold())
-            Text(Date(), format: .dateTime.weekday(.wide).day().month(.wide))
-                .font(.subheadline).foregroundStyle(.secondary)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Greeting.line(for: Date())).font(.title.bold())
+                Text(Date(), format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            NavigationLink { SettingsView() } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.title3)
+                    .padding(10)
+                    .background(Circle().fill(Theme.cardBackground))
+                    .overlay(Circle().strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
+            }
+            .accessibilityLabel("Settings")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

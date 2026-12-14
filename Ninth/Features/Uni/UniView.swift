@@ -181,7 +181,7 @@ struct SubjectCard: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(subject.code).font(.caption.weight(.heavy)).foregroundStyle(Theme.mind)
-                Text(subject.name).font(.headline).lineLimit(1)
+                Text(subject.name).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

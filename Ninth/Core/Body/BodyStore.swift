@@ -114,6 +114,7 @@ final class BodyStore {
     }
 
     func reload() async {
+        authorized = UserDefaults.standard.bool(forKey: "body.healthAsked")
         do {
             let (d, w) = try await db.reader.read { db in
                 (try HealthDay.order(Column("day").desc).limit(60).fetchAll(db),
