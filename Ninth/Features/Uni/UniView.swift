@@ -10,8 +10,19 @@ struct UniView: View {
     @State private var scanItem: PhotosPickerItem?
     @State private var scanned: [CaptureDraft]?
     @State private var scanning = false
-    @State private var pickingFolder = false
     @State private var folderError: String?
+
+    private func pickFolder() {
+        FolderPickerPresenter.shared.present { result in
+            switch result {
+            case .success(let url):
+                folderError = container.uniImporter.setFolder(url)
+                Task { await container.refresh(force: true) }
+            case .failure(let e):
+                folderError = e.localizedDescription
+            }
+        }
+    }
 
     var body: some View {
         let uni = container.uni
@@ -38,16 +49,6 @@ struct UniView: View {
         }
         .navigationTitle("Uni")
         .sheet(isPresented: $showNewChapter) { NewChapterSheet() }
-        .sheet(isPresented: $pickingFolder) {
-            FolderPicker { result in
-                pickingFolder = false
-                if case .success(let url) = result {
-                    folderError = container.uniImporter.setFolder(url)
-                    Task { await container.refresh(force: true) }
-                } else if case .failure(let e) = result { folderError = e.localizedDescription }
-            }
-            .ignoresSafeArea()
-        }
         .sheet(isPresented: $showAddSubject) { AddSubjectSheet() }
         .sheet(item: Binding(get: { scanned.map { ScanResult(drafts: $0) } }, set: { scanned = $0?.drafts })) { r in
             ScanProposalsSheet(drafts: r.drafts)
@@ -82,7 +83,7 @@ struct UniView: View {
                 } else {
                     Text("New files there are picked up automatically.").font(.caption).foregroundStyle(.secondary)
                 }
-                Button("Change folder") { pickingFolder = true }.font(.caption)
+                Button("Change folder") { pickFolder() }.font(.caption)
             }
             .card()
         } else {
@@ -90,7 +91,8 @@ struct UniView: View {
                 Text("Link your trimester folder").font(.title2.bold())
                 Text("Pick the iCloud folder with your uni files once. Ninth reads every PDF, slide, doc and screenshot, creates your subjects, assessments and deadlines, and keeps checking for new files — every trimester.")
                     .font(.subheadline).foregroundStyle(.secondary)
-                Button { pickingFolder = true } label: { Label("Choose folder", systemImage: "folder") }
+                FolderPickHint(example: "your trimester folder")
+                Button { pickFolder() } label: { Label("Choose folder", systemImage: "folder") }
                     .buttonStyle(PixelButtonStyle(fill: Theme.mind))
                 if let folderError { Text(folderError).font(.caption).foregroundStyle(Theme.rose) }
             }

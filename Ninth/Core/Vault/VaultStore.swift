@@ -22,14 +22,21 @@ final class VaultStore {
     private(set) var localNoteCount = 0
 
     private static let bookmarkKey = "vault.bookmark"
+    private static let subpathKey = "vault.subpath"
+
+    private static func applySubpath(_ url: URL) -> URL {
+        guard let sub = UserDefaults.standard.string(forKey: subpathKey), !sub.isEmpty else { return url }
+        return url.appendingPathComponent(sub, isDirectory: true)
+    }
     private var scopedURL: URL?
 
     static var localRoot: URL { Paths.documents.appendingPathComponent("NinthVault", isDirectory: true) }
 
     init() {
         io = VaultIO(root: VaultStore.localRoot)
-        if let url = Self.resolveBookmark() {
-            if url.startAccessingSecurityScopedResource() { scopedURL = url }
+        if let picked = Self.resolveBookmark() {
+            if picked.startAccessingSecurityScopedResource() { scopedURL = picked }
+            let url = Self.applySubpath(picked)
             io = VaultIO(root: url)
             mode = .linked(name: url.lastPathComponent)
             Log.notice("Vault linked: \(url.lastPathComponent)", category: "vault")
@@ -68,16 +75,20 @@ final class VaultStore {
     }
 
     /// Link the folder Nines picked in the Files picker.
-    func link(_ url: URL) async {
-        let scoped = url.startAccessingSecurityScopedResource()
+    func link(_ picked: URL) async {
+        let scoped = picked.startAccessingSecurityScopedResource()
         do {
-            let data = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+            let data = try picked.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
             UserDefaults.standard.set(data, forKey: Self.bookmarkKey)
-            if let old = scopedURL, old != url { old.stopAccessingSecurityScopedResource() }
-            scopedURL = scoped ? url : nil
+            if let old = scopedURL, old != picked { old.stopAccessingSecurityScopedResource() }
+            scopedURL = scoped ? picked : nil
+            // Picked the "Obsidian" app folder instead of the vault? Step into the vault inside it.
+            let sub = FolderSmarts.vaultSubfolder(in: picked)
+            UserDefaults.standard.set(sub, forKey: Self.subpathKey)
+            let url = sub.map { picked.appendingPathComponent($0, isDirectory: true) } ?? picked
             io = VaultIO(root: url)
             mode = .linked(name: url.lastPathComponent)
-            Log.notice("Linked vault \(url.lastPathComponent)", category: "vault")
+            Log.notice("Linked vault \(url.lastPathComponent)\(sub == nil ? "" : " (inside \(picked.lastPathComponent))")", category: "vault")
             await prepare()
         } catch {
             if scoped { url.stopAccessingSecurityScopedResource() }
@@ -88,6 +99,7 @@ final class VaultStore {
 
     func unlink() {
         UserDefaults.standard.removeObject(forKey: Self.bookmarkKey)
+        UserDefaults.standard.removeObject(forKey: Self.subpathKey)
         scopedURL?.stopAccessingSecurityScopedResource()
         scopedURL = nil
         io = VaultIO(root: VaultStore.localRoot)

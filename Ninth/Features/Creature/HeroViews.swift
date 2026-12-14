@@ -343,7 +343,7 @@ struct HeroCreatorView: View {
     private func picker(_ title: String, count: Int, selected: Int, color: @escaping (Int) -> UInt32, set: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.subheadline.weight(.semibold))
-            HStack(spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                 ForEach(0..<count, id: \.self) { i in
                     Button {
                         set(i)
@@ -351,9 +351,11 @@ struct HeroCreatorView: View {
                     } label: {
                         Rectangle()
                             .fill(Color(hex: color(i)))
-                            .frame(width: 36, height: 36)
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: 44)
                             .overlay(Rectangle().strokeBorder(i == selected ? Theme.gold : Theme.outline, lineWidth: i == selected ? 4 : 2))
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel("\(title) \(i + 1)")
                     .accessibilityAddTraits(i == selected ? .isSelected : [])
                 }

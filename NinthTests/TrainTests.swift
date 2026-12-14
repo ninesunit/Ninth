@@ -90,3 +90,28 @@ final class TrainTests: XCTestCase {
         XCTAssertEqual(rows, [["a", "b, c", "say \"hi\""], ["1", "2", "3"]])
     }
 }
+
+final class RouteMathTests: XCTestCase {
+    func testThinAndPaceBands() {
+        let pts = (0..<200).map { i in TrainMath.RunPoint(lat: 2.9 + Double(i) * 0.0001, lon: 101.6, alt: 10, t: Double(i) * (i < 100 ? 4 : 2)) }
+        let thin = TrainMath.thin(pts, maxPoints: 50)
+        XCTAssertEqual(thin.count, 50)
+        XCTAssertEqual(thin.first, pts.first)
+        XCTAssertEqual(thin.last, pts.last)
+        let segs = TrainMath.paceSegments(pts)
+        XCTAssertFalse(segs.isEmpty)
+        XCTAssertEqual(segs.first?.band, 0, "slow start")
+        XCTAssertEqual(segs.last?.band, 2, "fast finish")
+    }
+
+    func testVaultSubfolderDetection() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Obsidian-\(UUID().uuidString)")
+        let parent = root.appendingPathComponent("Obsidian")
+        let vault = parent.appendingPathComponent("My vault")
+        try FileManager.default.createDirectory(at: vault, withIntermediateDirectories: true)
+        XCTAssertEqual(FolderSmarts.vaultSubfolder(in: parent), "My vault", "single folder inside Obsidian")
+        try FileManager.default.createDirectory(at: vault.appendingPathComponent(".obsidian"), withIntermediateDirectories: true)
+        XCTAssertNil(FolderSmarts.vaultSubfolder(in: vault), "already a vault")
+        XCTAssertEqual(FolderSmarts.vaultSubfolder(in: parent), "My vault")
+    }
+}

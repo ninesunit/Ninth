@@ -13,6 +13,8 @@ struct EatFinderSection: View {
     @State private var pick: FoundPlace?
     @State private var showSetup = false
     @State private var savedIDs: Set<String> = []
+    @State private var selected: FoundPlace?
+    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
 
     var body: some View {
         let eat = container.eat
@@ -56,12 +58,28 @@ struct EatFinderSection: View {
                 .disabled(eat.searching)
                 Button("Pick one for us") {
                     pick = weightedPick(shown)
+                    if let p = pick {
+                        selected = p
+                        withAnimation(.snappy) {
+                            camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: p.latitude, longitude: p.longitude),
+                                                                latitudinalMeters: 900, longitudinalMeters: 900))
+                        }
+                    }
                     SoundFX.shared.play(.coin)
                 }
                 .buttonStyle(PixelButtonStyle(fill: Theme.butter, foreground: Theme.black))
                 .disabled(shown.isEmpty)
             }
             if let status = eat.status { Text(status).font(.caption).foregroundStyle(.secondary) }
+            if !shown.isEmpty {
+                FoodMap(places: Array(shown.prefix(40)), selected: $selected, camera: $camera)
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
+                if let p = selected {
+                    selectedCard(p)
+                }
+            }
             if let p = pick {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Ninth says: \(p.name)").font(.headline)
@@ -93,6 +111,22 @@ struct EatFinderSection: View {
         }
         .onChange(of: filters.cuisine) { _, _ in Task { await eat.search(filters) } }
         .sheet(isPresented: $showSetup) { NavigationStack { EatSetupView() } }
+    }
+
+    private func selectedCard(_ p: FoundPlace) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(p.name).font(.headline)
+                Text([p.cuisine, EatMath.priceLabel(p.price), distanceText(p.distance)].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+                if let a = p.address { Text(a).font(.caption2).foregroundStyle(.tertiary).lineLimit(2) }
+            }
+            Spacer()
+            Button { openMaps(p) } label: { Label("Go", systemImage: "figure.walk") }
+                .buttonStyle(PixelButtonStyle(fill: Theme.orange, foreground: Theme.black))
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.orange.opacity(0.15)))
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -216,5 +250,74 @@ struct EatSetupView: View {
         .navigationTitle("Food finder")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+    }
+}
+
+
+/// The food map: your spot, pixel-style pins coloured by kind (gem = purple, saved = gold), tap a pin
+/// to see the place. Muted map style so the pins pop.
+struct FoodMap: View {
+    var places: [FoundPlace]
+    @Binding var selected: FoundPlace?
+    @Binding var camera: MapCameraPosition
+    @Environment(AppContainer.self) private var container
+
+    var body: some View {
+        Map(position: $camera, selection: Binding(get: { selected?.id }, set: { id in
+            selected = places.first { $0.id == id }
+            if id != nil { SoundFX.shared.play(.pop) }
+        })) {
+            UserAnnotation()
+            ForEach(places) { p in
+                Annotation(p.name, coordinate: CLLocationCoordinate2D(latitude: p.latitude, longitude: p.longitude), anchor: .bottom) {
+                    PixelPin(color: color(p), symbol: symbol(p), big: selected?.id == p.id)
+                }
+                .tag(p.id)
+                .annotationTitles(selected?.id == p.id ? .visible : .hidden)
+            }
+        }
+        .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false))
+        .mapControls {
+            MapUserLocationButton()
+            MapCompass()
+            MapScaleView()
+        }
+    }
+
+    private func color(_ p: FoundPlace) -> Color {
+        if container.life.places.contains(where: { EatMath.normalise($0.name) == EatMath.normalise(p.name) }) { return Theme.gold }
+        if p.gemScore > 1.5 { return Theme.purple }
+        return Theme.orange
+    }
+
+    private func symbol(_ p: FoundPlace) -> String {
+        switch p.cuisine {
+        case "Cafe": "cup.and.saucer.fill"
+        case "Dessert": "birthday.cake.fill"
+        case "Fast food": "takeoutbag.and.cup.and.straw.fill"
+        case "Japanese", "Korean", "Chinese": "fork.knife"
+        default: "fork.knife"
+        }
+    }
+}
+
+/// Chunky pixel map pin (square head + stem), in Nyx's palette.
+struct PixelPin: View {
+    var color: Color
+    var symbol: String
+    var big = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Image(systemName: symbol)
+                .font(.system(size: big ? 15 : 11, weight: .bold))
+                .foregroundStyle(Theme.black)
+                .frame(width: big ? 34 : 24, height: big ? 34 : 24)
+                .background(Rectangle().fill(color))
+                .overlay(Rectangle().strokeBorder(Theme.black, lineWidth: 2))
+            Rectangle().fill(Theme.black).frame(width: 4, height: big ? 10 : 7)
+        }
+        .animation(.spring(duration: 0.25), value: big)
+        .shadow(color: .black.opacity(0.35), radius: 1, x: 1, y: 1)
     }
 }

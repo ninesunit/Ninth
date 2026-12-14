@@ -4,11 +4,25 @@ import UniformTypeIdentifiers
 /// Link the Obsidian vault in iCloud Drive (CLAUDE.md §3 "Vault access").
 struct VaultSettingsView: View {
     @Environment(AppContainer.self) private var container
-    @State private var picking = false
     @State private var copyResult: Int?
     @State private var confirmUnlink = false
     @State private var pickError: String?
     @State private var hasBackup = false
+
+    private func pickVault() {
+        FolderPickerPresenter.shared.present { result in
+            switch result {
+            case .success(let url):
+                Task {
+                    await container.vault.link(url)
+                    await container.refresh(force: true)
+                    if container.vault.isLinked { await container.persistence.restoreIfNeeded() }
+                }
+            case .failure(let error):
+                pickError = error.localizedDescription
+            }
+        }
+    }
 
     var body: some View {
         List {
@@ -24,7 +38,7 @@ struct VaultSettingsView: View {
             }
 
             Section("Link") {
-                Button(container.vault.isLinked ? "Pick a different folder…" : "Link my Obsidian vault…") { picking = true }
+                Button(container.vault.isLinked ? "Pick a different folder…" : "Link my Obsidian vault…") { pickVault() }
                 if container.vault.isLinked {
                     if container.vault.localNoteCount > 0 {
                         Button("Copy \(container.vault.localNoteCount) on-phone note(s) into the vault") {
@@ -51,6 +65,7 @@ struct VaultSettingsView: View {
                 1. Tap **Link my Obsidian vault…**
                 2. Go to **iCloud Drive › Obsidian**.
                 3. Tap your vault folder once so you're **inside** it, then tap **Open** (top right).
+                   Picked the Obsidian folder by mistake? Fine — Nyx finds the vault inside.
                 Ninth adds its folders (Ninth/, Tasks/, Uni/…) only where they're missing.
                 """)
                 .font(.footnote)
@@ -58,22 +73,6 @@ struct VaultSettingsView: View {
         }
         .navigationTitle("Vault")
         .task { hasBackup = await container.persistence.backupExists() }
-        .sheet(isPresented: $picking) {
-            FolderPicker { result in
-                picking = false
-                switch result {
-                case .success(let url):
-                    Task {
-                        await container.vault.link(url)
-                        await container.refresh(force: true)
-                        if container.vault.isLinked { await container.persistence.restoreIfNeeded() }
-                    }
-                case .failure(let error):
-                    pickError = error.localizedDescription
-                }
-            }
-            .ignoresSafeArea()
-        }
         .confirmationDialog("Unlink the vault?", isPresented: $confirmUnlink, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { container.vault.unlink(); Task { await container.refresh() } }
         } message: {

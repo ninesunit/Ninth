@@ -116,6 +116,31 @@ enum TrainMath {
 
     struct RunPoint: Codable, Hashable, Sendable { var lat: Double; var lon: Double; var alt: Double; var t: Double }
 
+    /// Keeps every n-th point so long routes stay light (first and last always kept).
+    static func thin(_ pts: [RunPoint], maxPoints: Int) -> [RunPoint] {
+        guard pts.count > maxPoints, maxPoints > 2 else { return pts }
+        let step = Double(pts.count - 1) / Double(maxPoints - 1)
+        return (0..<maxPoints).map { pts[min(pts.count - 1, Int((Double($0) * step).rounded()))] }
+    }
+
+    /// Route split into chunks coloured by speed: 0 = slowest third, 1 = middle, 2 = fastest.
+    static func paceSegments(_ pts: [RunPoint], chunk: Int = 8) -> [(coords: [RunPoint], band: Int)] {
+        guard pts.count > chunk else { return pts.count > 1 ? [(pts, 1)] : [] }
+        var segs: [(coords: [RunPoint], speed: Double)] = []
+        var i = 0
+        while i < pts.count - 1 {
+            let j = min(pts.count - 1, i + chunk)
+            let slice = Array(pts[i...j])
+            let d = zip(slice, slice.dropFirst()).reduce(0) { $0 + distance($1.0, $1.1) }
+            let dt = max(1, slice.last!.t - slice.first!.t)
+            segs.append((slice, d / dt))
+            i = j
+        }
+        let sorted = segs.map(\.speed).sorted()
+        let lo = sorted[sorted.count / 3], hi = sorted[(sorted.count * 2) / 3]
+        return segs.map { ($0.coords, $0.speed < lo ? 0 : ($0.speed > hi ? 2 : 1)) }
+    }
+
     static func distance(_ a: RunPoint, _ b: RunPoint) -> Double {
         CLLocation(latitude: a.lat, longitude: a.lon).distance(from: CLLocation(latitude: b.lat, longitude: b.lon))
     }
