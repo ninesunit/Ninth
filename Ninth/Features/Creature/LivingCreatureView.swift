@@ -38,7 +38,7 @@ struct LivingCreatureView: View {
                               burst: context.date.timeIntervalSince(tapStart),
                               hearts: context.date.timeIntervalSince(petStart),
                               enabled: !reduceMotion)
-                CreatureSpriteView(sprite: sprite, lineColor: lineColor, size: size, animated: false)
+                AnySpriteView(sprite: sprite, lineColor: lineColor, size: size)
                     .scaleEffect(x: pose.scaleX * (facingLeft ? -1 : 1), y: pose.scaleY, anchor: .bottom)
                     .rotationEffect(.degrees(pose.rotation), anchor: .bottom)
                     .offset(x: pose.x, y: -pose.lift)
@@ -56,7 +56,7 @@ struct LivingCreatureView: View {
         .task(id: mood) { await idleLoop() }
         .onChange(of: externalLine) { _, line in if let line { say(line) } }
         .accessibilityElement()
-        .accessibilityLabel("Your creature. \(mood.line)")
+        .accessibilityLabel("Your hero. \(mood.line)")
         .accessibilityHint("Tap to poke it, press and hold to pet it.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Pet") { petted() }
@@ -360,13 +360,14 @@ enum CreatureQuips {
         let byLine: [String] = switch lineID {
         case "mind": ["Focus mode: ON.", "Got a deadline? Tell me.", "I read your notes. All of them.", "Plans are just quests with dates."]
         case "body": ["Walk later? Just 10 minutes.", "I'm warming up 🔥", "Showing up is the workout.", "Leg day? …no? okay."]
+        case "hero": ["Main character energy.", "Quest log's looking juicy.", "Grind now, flex later.", "Side quest: drink water.", "XP doesn't farm itself lah.", "Hey! That's my hitbox."]
         default: ["Hum me a riff.", "Prank someone today. Harmlessly.", "*fuzz noises*", "Make something weird."]
         }
         return (byLine + ["Hey!", "Hehe.", "Poke back!"]).randomElement()!
     }
 
     static func pet(lineID: String) -> String {
-        ["❤️", "Hehe, that tickles.", "Best human.", "+1 Bond, nice."].randomElement()!
+        ["❤️", "Hehe, that tickles.", "Best human.", "+1 Spirit, nice."].randomElement()!
     }
 
     static func idle(lineID: String, mood: CreatureMood) -> String {
@@ -374,6 +375,23 @@ enum CreatureQuips {
         case .lazy: ["*dramatic sigh*", "We should move. Eventually.", "So… a walk?"].randomElement()!
         case .studying: ["That deadline isn't gonna do itself.", "One small chunk now?"].randomElement()!
         default: ["…", "♪", "Thinking about snacks.", "What's due this week again?"].randomElement()!
+        }
+    }
+}
+
+/// Draws the pixel hero for a "hero:" appearance code, or a legacy creature sprite.
+struct AnySpriteView: View {
+    var sprite: String
+    var lineColor: Color = Theme.accent
+    var size: CGFloat
+
+    var body: some View {
+        if let look = HeroLook(code: sprite) {
+            let raw = size / CGFloat(HeroSprite.height)
+            HeroSpriteView(look: look, pixel: raw >= 1 ? floor(raw) : raw)
+                .frame(width: size, height: size, alignment: .bottom)
+        } else {
+            CreatureSpriteView(sprite: sprite, lineColor: lineColor, size: size, animated: false)
         }
     }
 }

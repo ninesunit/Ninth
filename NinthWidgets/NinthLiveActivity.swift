@@ -67,7 +67,10 @@ struct NinthLiveActivity: Widget {
 
     @ViewBuilder
     private func sprite(_ name: String, size: CGFloat) -> some View {
-        if UIImage(named: name) != nil {
+        if let look = HeroLook(code: name) {
+            HeroSpriteView(look: look, pixel: size / CGFloat(HeroSprite.height))
+                .frame(width: size, height: size)
+        } else if UIImage(named: name) != nil {
             Image(name).resizable().interpolation(.none).scaledToFit().frame(width: size, height: size)
         } else {
             Image(systemName: "sparkles").frame(width: size, height: size)

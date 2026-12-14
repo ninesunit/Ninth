@@ -45,8 +45,9 @@ struct FoodView: View {
     var body: some View {
         let life = container.life
         Dashboard {
+            EatFinderSection()
             VStack(alignment: .leading, spacing: 10) {
-                Text("Where should we eat?").font(.title2.bold())
+                Text("From your places").font(.title2.bold())
                 TextField("Mood (spicy, comfort, cheap, fancy…)", text: $mood)
                     .padding(10).background(RoundedRectangle(cornerRadius: 8).fill(Theme.background))
                 Stepper("Budget up to \(String(repeating: "$", count: filters.maxPrice))", value: $filters.maxPrice, in: 1...4)
@@ -74,7 +75,7 @@ struct FoodView: View {
                     .padding(.top, 4)
                 }
                 if life.places.isEmpty {
-                    Text("Add a few places first — or just capture “wanna try that new cafe in Cyberjaya”.").font(.caption).foregroundStyle(.secondary)
+                    Text("Tap the bookmark on any spot above — or just visit places; Ninth saves them by itself.").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .card(tint: Theme.orange)

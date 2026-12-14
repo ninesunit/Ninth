@@ -27,6 +27,7 @@ final class AppContainer {
     let focus: FocusService
     let riffs: RiffRecorder
     let places: PlacesReminders
+    let eat: EatFinder
     let persistence: PersistenceService
     let uniImporter: UniImporter
     let gym: GymStore
@@ -76,6 +77,7 @@ final class AppContainer {
         self.riffs = RiffRecorder(vault: vault, creature: creature)
         let places = PlacesReminders()
         self.places = places
+        self.eat = EatFinder(life: life)
         self.persistence = PersistenceService(db: db, vault: vault)
         self.uniImporter = UniImporter(db: db, uni: uni, capture: capture)
         self.gym = GymStore(db: db, vault: vault, creature: creature, rules: rules, flags: flags)
@@ -122,6 +124,7 @@ final class AppContainer {
         await uni.autoAddSubjectsFromCalendar()
         lastUniImport = await uniImporter.run()
         await ClassChangeWatcher.check(upcoming: calendar.upcoming) { [uni] title in uni.subject(matching: title) != nil }
+        creature.hasClassesToday = calendar.todaysEvents.contains { uni.subject(matching: $0.title) != nil }
         await uni.syncAttendance()
         await body.reload()
         if body.authorized { await body.sync() }
@@ -131,6 +134,7 @@ final class AppContainer {
         await journal.refreshInsights()
         await journal.writeDailyRecapIfDue()
         _ = await journal.writeWeeklyReviewIfDue()
+        await creature.refreshQuests()
         await scheduleBriefing()
         updateNextClassActivity()
         if !index.items.isEmpty { persistence.markHasLocalData() }
@@ -190,7 +194,7 @@ final class AppContainer {
               uni.subject(matching: next.title) != nil || uni.activeSubjects.isEmpty else { return }
         guard !LiveActivities.isRunning(.nextClass) else { return }
         LiveActivities.start(kind: .nextClass, title: next.title, subtitle: next.location ?? "", start: Date(), end: next.start,
-                             sprite: creature.currentStage?.sprite ?? "", accent: LiveActivities.accentHex(for: creature.line?.color ?? ""),
+                             sprite: creature.spriteCode, accent: LiveActivities.accentHex(for: creature.line?.color ?? ""),
                              enabled: flags.isOn(.liveActivities))
     }
 

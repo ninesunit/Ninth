@@ -158,7 +158,7 @@ final class GymStore {
         let end = Date().addingTimeInterval(Double(seconds))
         restEndsAt = end
         LiveActivities.start(kind: .rest, title: "Rest", subtitle: active?.name ?? "", start: Date(), end: end,
-                             sprite: creature.currentStage?.sprite ?? "", accent: 0x74C77F, enabled: flags.isOn(.liveActivities))
+                             sprite: creature.spriteCode, accent: 0x74C77F, enabled: flags.isOn(.liveActivities))
         let content = UNMutableNotificationContent()
         content.title = "Rest's over 💪"
         content.body = "Next set."

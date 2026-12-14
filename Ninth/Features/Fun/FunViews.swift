@@ -143,7 +143,7 @@ struct RecapsView: View {
         Dashboard {
             SectionHeader("This month", symbol: "calendar")
             if let month {
-                let card = MonthCard(stats: month, sprite: container.creature.currentStage?.sprite ?? "", name: container.creature.displayName,
+                let card = MonthCard(stats: month, sprite: container.creature.spriteCode, name: container.creature.displayName,
                                      color: Theme.lineColor(container.creature.line?.color ?? ""))
                 card
                 if let image = ImageRenderer(content: card.frame(width: 360).padding().background(Theme.background)).uiImage {
@@ -207,7 +207,7 @@ struct MonthCard: View {
                     Text("\(name)'s month").font(.title2.bold())
                 }
                 Spacer()
-                CreatureSpriteView(sprite: sprite, lineColor: color, size: 64, animated: false)
+                AnySpriteView(sprite: sprite, lineColor: color, size: 64)
             }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 10) {
                 stat("\(stats.xp)", "XP earned")
@@ -234,28 +234,23 @@ struct CreatureCard: View {
     @Environment(AppContainer.self) private var container
 
     var body: some View {
-        let creature = container.creature
-        if let state = creature.state, let stage = creature.currentStage, let line = creature.line {
-            let color = Theme.lineColor(line.color)
+        let hero = container.creature
+        if let state = hero.state {
             VStack(spacing: 10) {
                 HStack {
-                    Text(creature.displayName).font(.title2.weight(.heavy))
+                    Text(hero.displayName).font(.title2.weight(.heavy))
                     Spacer()
-                    Text("No. \(String(format: "%03d", (creature.catalog.lines.firstIndex { $0.id == line.id } ?? 0) * 4 + state.stage))")
-                        .font(.caption.monospaced()).foregroundStyle(.secondary)
+                    Text("LV \(hero.level)").font(.headline.monospacedDigit().weight(.heavy)).foregroundStyle(Theme.gold)
                 }
-                CreatureSpriteView(sprite: stage.sprite, lineColor: color, size: 140, animated: false)
+                HeroSpriteView(look: hero.look, pixel: 5)
+                    .padding(.top, 10)
                     .frame(maxWidth: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(color.opacity(0.18)))
-                Text("\(stage.name) · \(line.theme) · Stage \(state.stage)").font(.caption.weight(.heavy)).foregroundStyle(color)
-                Text(stage.dex).font(.caption).multilineTextAlignment(.center)
-                HStack { ForEach(CreatureStat.allCases, id: \.self) { StatChip(stat: $0, value: state.xp($0)) } }
-                if !state.evolutionLog.isEmpty {
-                    Text(state.evolutionLog.map { "\($0.from) → \($0.to)" }.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary)
-                }
-                Text("Hatched \(state.hatchedAt.formatted(date: .abbreviated, time: .omitted))").font(.caption2).foregroundStyle(.tertiary)
+                    .background(HeroScene())
+                Text("\(hero.title.uppercased()) · \(hero.achievements.filter(\.unlocked).count) ACHIEVEMENTS").font(.caption.weight(.heavy)).foregroundStyle(Theme.gold)
+                HStack { ForEach(CreatureStat.allCases, id: \.self) { SkillChip(stat: $0, level: hero.skillLevel($0)) } }
+                Text("\(state.totalXP) XP since \(state.hatchedAt.formatted(date: .abbreviated, time: .omitted))").font(.caption2).foregroundStyle(.tertiary)
             }
-            .card(tint: color)
+            .card(tint: Theme.gold)
         }
     }
 }
@@ -289,11 +284,9 @@ struct SeasonRecapView: View {
                 Text("\(stats?.focusMinutes ?? 0)").font(.system(size: 80, weight: .heavy))
                 Text("minutes of focus.")
             }.tag(4)
-            slide(Theme.lineColor(container.creature.line?.color ?? "")) {
-                if let stage = container.creature.currentStage {
-                    CreatureSpriteView(sprite: stage.sprite, lineColor: .white, size: 160)
-                    Text("\(container.creature.displayName) is now \(stage.name).").font(.title2.bold())
-                }
+            slide(Theme.gold) {
+                HeroSpriteView(look: container.creature.look, pixel: 6)
+                Text("\(container.creature.displayName) is level \(container.creature.level) — \(container.creature.title).").font(.title2.bold())
                 Text("+\(stats?.xp ?? 0) XP this season. Onto the next chapter.")
             }.tag(5)
         }

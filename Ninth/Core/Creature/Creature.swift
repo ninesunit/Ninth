@@ -47,7 +47,24 @@ struct CreatureCatalog: Codable, Sendable {
 enum CreatureStat: String, Codable, Sendable, CaseIterable {
     case mind, body, spark, bond
 
-    var label: String { rawValue.capitalized }
+    /// RPG skill names (the raw values stay for saved data and the vault).
+    var label: String {
+        switch self {
+        case .mind: "Study"
+        case .body: "Fitness"
+        case .spark: "Craft"
+        case .bond: "Spirit"
+        }
+    }
+
+    var short: String {
+        switch self {
+        case .mind: "INT"
+        case .body: "STR"
+        case .spark: "CRE"
+        case .bond: "SPR"
+        }
+    }
 }
 
 /// The creature's saved state. Never loses progress (CLAUDE.md §6.2): XP only goes up.

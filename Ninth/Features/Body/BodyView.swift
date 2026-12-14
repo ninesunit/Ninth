@@ -165,9 +165,7 @@ struct FocusView: View {
         Dashboard {
             if let r = focus.running {
                 VStack(spacing: 16) {
-                    if let stage = container.creature.currentStage, let line = container.creature.line {
-                        LivingCreatureView(sprite: stage.sprite, lineID: line.id, lineColor: Theme.lineColor(line.color), mood: .studying, size: 140)
-                    }
+                    LivingCreatureView(sprite: container.creature.spriteCode, lineID: "hero", lineColor: Theme.purple, mood: .studying, size: 120)
                     Text(timerInterval: Date()...max(Date(), r.end), countsDown: true)
                         .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
                     Text("\(r.kind.label)\(r.subject.map { " · \($0)" } ?? "")").foregroundStyle(.secondary)

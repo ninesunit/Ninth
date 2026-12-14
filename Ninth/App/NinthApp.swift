@@ -35,6 +35,11 @@ struct NinthApp: App {
     }
 }
 
+struct LevelUpItem: Identifiable {
+    var level: Int
+    var id: Int { level }
+}
+
 struct RootView: View {
     @Environment(AppContainer.self) private var container
     @Environment(\.scenePhase) private var scenePhase
@@ -46,7 +51,7 @@ struct RootView: View {
             if container.creature.hasStarter {
                 MainTabView()
             } else {
-                StarterPickerView()
+                HeroCreatorView()
             }
         }
         .overlay {
@@ -58,10 +63,10 @@ struct RootView: View {
             NavigationStack { ProbeView(isFirstRunOfBuild: true) }
         }
         .fullScreenCover(item: Binding(
-            get: { container.creature.pendingEvolution.map { EvolutionItem(evolution: $0) } },
-            set: { if $0 == nil { container.creature.pendingEvolution = nil } }
+            get: { container.creature.pendingLevelUp.map { LevelUpItem(level: $0) } },
+            set: { if $0 == nil { container.creature.pendingLevelUp = nil } }
         )) { item in
-            EvolutionView(evolution: item.evolution)
+            LevelUpView(level: item.level)
         }
         .task {
             locked = container.flags.isOn(.appLock) && !DemoData.isEnabled

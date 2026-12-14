@@ -10,8 +10,9 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 18) {
                 header
-                creatureCard
+                HeroCard()
                 nowCard
+                QuestsCard()
                 captureButton
                 quickActions
                 if let note = CrashBreadcrumbs.shared.previousSessionNote {
@@ -50,56 +51,6 @@ struct HomeView: View {
             }
             .accessibilityLabel("Settings")
         }
-    }
-
-    @ViewBuilder
-    private var creatureCard: some View {
-        let creature = container.creature
-        if let state = creature.state, let stage = creature.currentStage, let line = creature.line {
-            let color = Theme.lineColor(line.color)
-            let mood = creature.mood(hasDeadlineSoon: container.index.hasDeadlineSoon)
-            VStack(spacing: 12) {
-                LivingCreatureView(sprite: stage.sprite, lineID: line.id, lineColor: color, mood: mood, size: 150,
-                                   externalLine: container.rules.pendingLine) {
-                    creature.pet()
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 34)
-                .background(habitat(color: color))
-
-                VStack(spacing: 2) {
-                    Text(creature.displayName).font(.title2.weight(.heavy))
-                    Text("\(stage.name.uppercased()) · STAGE \(state.stage) · \(line.theme.uppercased())")
-                        .font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(color)
-                }
-
-                HStack(spacing: 8) {
-                    ForEach(CreatureStat.allCases, id: \.self) { stat in
-                        StatChip(stat: stat, value: state.xp(stat))
-                    }
-                }
-
-                if let p = creature.progressToNext, let next = line.stages.first(where: { $0.stage == state.stage + 1 }) {
-                    VStack(spacing: 4) {
-                        PixelProgressBar(value: p, color: color)
-                        Text("\(Int(p * 100))% to evolving into ???")
-                            .font(.caption).foregroundStyle(.secondary)
-                            .accessibilityLabel("\(Int(p * 100)) percent to the next evolution")
-                            .id(next.id)
-                    }
-                }
-            }
-            .card(tint: color)
-        }
-    }
-
-    private func habitat(color: Color) -> some View {
-        RoundedRectangle(cornerRadius: Theme.cornerRadius - 2, style: .continuous)
-            .fill(LinearGradient(colors: [color.opacity(0.28), Theme.black.opacity(0.0)], startPoint: .top, endPoint: .bottom))
-            .overlay(alignment: .bottom) {
-                // pixel "ground" strip
-                Rectangle().fill(color.opacity(0.25)).frame(height: 6)
-            }
     }
 
     private var nowCard: some View {

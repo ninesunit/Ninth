@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Observation
 import WidgetKit
 
@@ -14,6 +15,16 @@ final class CreatureStore {
     var pendingEvolution: CreatureState.Evolution?
     private(set) var lastXPGain: (award: [CreatureStat: Int], at: Date)?
     private(set) var lastCaptureAt: Date?
+    /// Set when the hero levels up, so Home can celebrate. Cleared by the UI.
+    var pendingLevelUp: Int?
+    /// The hero's look (pixel RPG). Saved in UserDefaults; backed up with app settings.
+    var look: HeroLook {
+        didSet { saveLook() }
+    }
+    private(set) var heroCreated: Bool
+    private(set) var quests: [HeroMath.Quest] = []
+    private(set) var achievements: [HeroMath.Achievement] = []
+    var hasClassesToday = false
 
     private let fileURL = Paths.applicationSupport.appendingPathComponent("creature.json")
     /// XP history for recaps and insights.
@@ -25,9 +36,89 @@ final class CreatureStore {
         self.catalog = catalog
         self.state = Self.loadState(from: fileURL)
         self.lastCaptureAt = UserDefaults.standard.object(forKey: "creature.lastCapture") as? Date
+        if let data = UserDefaults.standard.data(forKey: "hero.look"), let l = try? JSONDecoder().decode(HeroLook.self, from: data) {
+            self.look = l
+        } else {
+            self.look = HeroLook()
+        }
+        self.heroCreated = UserDefaults.standard.bool(forKey: "hero.created")
     }
 
-    var hasStarter: Bool { state != nil }
+    /// True once the hero exists (old creature saves keep their XP and get a hero on next launch).
+    var hasStarter: Bool { state != nil && heroCreated }
+
+    // MARK: Hero (RPG)
+
+    var totalXP: Int { state?.totalXP ?? 0 }
+    var level: Int { HeroMath.level(forXP: totalXP) }
+    var levelProgress: Double { HeroMath.progress(forXP: totalXP) }
+    var title: String { HeroMath.title(forLevel: level) }
+    func skillLevel(_ stat: CreatureStat) -> Int { HeroMath.skillLevel(forXP: state?.xp(stat) ?? 0) }
+    var unlockedGear: Set<String> { HeroMath.unlockedGear(xp: state?.xp ?? [:]) }
+    /// Appearance code for Live Activities (they draw the same hero).
+    var spriteCode: String { look.code }
+
+    func startHero(name: String, look: HeroLook) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if var s = state {
+            s.lineID = "hero"
+            s.nickname = trimmed.isEmpty ? s.nickname : trimmed
+            state = s
+        } else {
+            state = CreatureState(lineID: "hero", nickname: trimmed.isEmpty ? "Nines" : trimmed)
+        }
+        self.look = look
+        heroCreated = true
+        UserDefaults.standard.set(true, forKey: "hero.created")
+        Log.notice("Hero created", category: "creature")
+        save()
+    }
+
+    func rename(_ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, var s = state else { return }
+        s.nickname = trimmed
+        state = s
+        save()
+    }
+
+    private func saveLook() {
+        // Drop gear that isn't unlocked (e.g. after a restore) — never crashes, just hides it.
+        if let data = try? JSONEncoder().encode(look) { UserDefaults.standard.set(data, forKey: "hero.look") }
+        SharedStore.defaults?.set(look.code, forKey: SharedStore.Key.creatureSprite)
+    }
+
+    /// Recomputes quests + achievements from recorded XP events and pays out finished quests once.
+    func refreshQuests(now: Date = Date()) async {
+        guard let db, state != nil else { return }
+        let cal = HeroMath.calendar
+        let dayStart = cal.startOfDay(for: now)
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: now)?.start ?? dayStart
+        let all: [XPEvent] = (try? await db.writer.read { db in try XPEvent.order(Column("date")).fetchAll(db) }) ?? []
+        let events = all.map { HeroMath.Event(date: $0.date, reason: $0.reason, amount: $0.amount) }
+        let week = events.filter { $0.date >= weekStart }
+        let today = week.filter { $0.date >= dayStart }
+        let qs = HeroMath.quests(day: now, todayEvents: today, weekEvents: week, hasClassesToday: hasClassesToday)
+        quests = qs
+        achievements = HeroMath.achievements(HeroMath.lifetime(events, level: level))
+        var claimed = Set(UserDefaults.standard.stringArray(forKey: "hero.claimed") ?? [])
+        var newlyDone: [HeroMath.Quest] = []
+        for q in qs where q.done {
+            let key = HeroMath.claimKey(q, day: now)
+            if claimed.insert(key).inserted { newlyDone.append(q) }
+        }
+        guard !newlyDone.isEmpty else { return }
+        UserDefaults.standard.set(Array(claimed.sorted().suffix(300)), forKey: "hero.claimed")
+        for q in newlyDone {
+            award([q.stat: q.reward], reason: "quest \(q.id)", refresh: false)
+            lastQuestDone = q.title
+        }
+        SoundFX.shared.play(.questDone)
+        achievements = HeroMath.achievements(HeroMath.lifetime(events, level: level))
+    }
+
+    /// Title of the last quest that paid out (Home shows a toast). Cleared by the UI.
+    var lastQuestDone: String?
 
     var line: CreatureCatalog.Line? { state.flatMap { catalog.line($0.lineID) } }
 
@@ -52,10 +143,17 @@ final class CreatureStore {
         save()
     }
 
-    func award(_ xp: [CreatureStat: Int], reason: String, isCapture: Bool = false) {
+    func award(_ xp: [CreatureStat: Int], reason: String, isCapture: Bool = false, refresh: Bool = true) {
         guard let current = state else { return }
+        let before = HeroMath.level(forXP: current.totalXP)
         let (next, evolution) = CreatureRules.apply(xp, to: current, catalog: catalog)
         state = next
+        let after = HeroMath.level(forXP: next.totalXP)
+        if after > before, heroCreated {
+            pendingLevelUp = after
+            Log.notice("Level up! \(before) → \(after)", category: "creature")
+            Task { await appendLevelLog(after) }
+        }
         lastXPGain = (xp, Date())
         if isCapture {
             lastCaptureAt = Date()
@@ -69,7 +167,10 @@ final class CreatureStore {
         Log.info("XP +\(xp.values.reduce(0, +)) (\(reason)) → total \(next.totalXP)", category: "creature")
         if let db {
             let events = xp.filter { $0.value > 0 }.map { XPEvent(date: Date(), stat: $0.key.rawValue, amount: $0.value, reason: reason) }
-            Task { _ = try? await db.writer.write { db in for e in events { var x = e; try x.insert(db) } } }
+            Task {
+                _ = try? await db.writer.write { db in for e in events { var x = e; try x.insert(db) } }
+                if refresh { await self.refreshQuests() }
+            }
         }
         save()
     }
@@ -99,7 +200,7 @@ final class CreatureStore {
         } catch {
             Log.error("Couldn't save creature: \(error.localizedDescription)", category: "creature")
         }
-        SharedStore.defaults?.set(currentStage?.sprite, forKey: SharedStore.Key.creatureSprite)
+        SharedStore.defaults?.set(heroCreated ? look.code : currentStage?.sprite, forKey: SharedStore.Key.creatureSprite)
         SharedStore.defaults?.set(displayName, forKey: SharedStore.Key.creatureName)
         WidgetCenter.shared.reloadAllTimelines()
         Task { await writeVaultSnapshot() }
@@ -114,7 +215,31 @@ final class CreatureStore {
 
     /// Ninth/Creature/state.md — human-readable, and what the desktop pet could read later.
     private func writeVaultSnapshot() async {
-        guard let state, let stage = currentStage, let line else { return }
+        guard let state else { return }
+        if heroCreated {
+            var note = MarkdownNote()
+            note["type"] = "hero_state"
+            note["name"] = displayName
+            note["level"] = "\(level)"
+            note["title"] = title
+            note["look"] = look.code
+            for stat in CreatureStat.allCases { note["xp_\(stat.rawValue)"] = "\(state.xp(stat))" }
+            note["updated"] = NoteDate.format(Date(), includeTime: true)
+            let skills = CreatureStat.allCases.map { "- \($0.label): level \(skillLevel($0)) (\(state.xp($0)) XP)" }.joined(separator: "\n")
+            note.body = """
+            # \(displayName)
+
+            Level \(level) \(title).
+
+            \(skills)
+
+            Written by Ninth — edits here are overwritten. The real state lives in the app.
+
+            """
+            try? await vault.io.writeText(note.serialized(), to: "Ninth/Creature/state.md")
+            return
+        }
+        guard let stage = currentStage, let line else { return }
         var note = MarkdownNote()
         note["type"] = "creature_state"
         note["line"] = line.id
@@ -136,6 +261,11 @@ final class CreatureStore {
         } catch {
             Log.warning("Couldn't write creature snapshot: \(error.localizedDescription)", category: "creature")
         }
+    }
+
+    private func appendLevelLog(_ level: Int) async {
+        let line = "- \(NoteDate.format(Date(), includeTime: true)): reached **level \(level)** (\(HeroMath.title(forLevel: level)))\n"
+        try? await vault.io.append(line, to: "Ninth/Creature/Level log.md", header: "# Level log\n\n")
     }
 
     private func appendEvolutionLog(_ e: CreatureState.Evolution) async {

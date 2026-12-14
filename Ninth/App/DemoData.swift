@@ -9,7 +9,7 @@ enum DemoData {
     static func seed(_ c: AppContainer) async {
         guard isEnabled else { return }
         if !c.creature.hasStarter {
-            c.creature.chooseStarter("spark", nickname: nil)
+            c.creature.startHero(name: "Nines", look: HeroLook(skin: 1, hair: "spiky", hairColor: 0, outfit: 0, gear: ["headphones"]))
             c.creature.award([.spark: 210, .mind: 120, .body: 60, .bond: 40], reason: "demo")
         }
         guard c.index.items.isEmpty else { return }

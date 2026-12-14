@@ -39,7 +39,7 @@ final class FocusService {
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "focus.end", content: c,
                                                                                 trigger: UNTimeIntervalNotificationTrigger(timeInterval: Double(minutes) * 60, repeats: false)))
         LiveActivities.start(kind: .focus, title: "\(kind.label) focus", subtitle: subject ?? "\(minutes) min", start: start, end: end,
-                             sprite: creature.currentStage?.sprite ?? "", accent: LiveActivities.accentHex(for: creature.line?.color ?? ""),
+                             sprite: creature.spriteCode, accent: LiveActivities.accentHex(for: creature.line?.color ?? ""),
                              enabled: flags.isOn(.liveActivities))
         Log.info("Focus started: \(minutes) min \(kind.rawValue)", category: "focus")
     }

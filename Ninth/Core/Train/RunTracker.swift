@@ -75,7 +75,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate {
         say("Run started. Let's go.")
         SoundFX.shared.play(.open)
         LiveActivities.start(kind: .jog, title: "0.00 km", subtitle: "Pace –:––", start: Date(), end: Date().addingTimeInterval(6 * 3600),
-                             sprite: creature.currentStage?.sprite ?? "", accent: 0x74C77F, enabled: flags.isOn(.liveActivities), countsUp: true)
+                             sprite: creature.spriteCode, accent: 0x74C77F, enabled: flags.isOn(.liveActivities), countsUp: true)
         Task { await tickLoop() }
     }
 

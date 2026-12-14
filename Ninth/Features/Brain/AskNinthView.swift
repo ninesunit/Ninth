@@ -16,9 +16,7 @@ struct AskNinthView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         if ask.messages.isEmpty {
                             VStack(spacing: 12) {
-                                if let stage = container.creature.currentStage {
-                                    CreatureSpriteView(sprite: stage.sprite, lineColor: Theme.lineColor(container.creature.line?.color ?? ""), size: 96)
-                                }
+                                AnySpriteView(sprite: container.creature.spriteCode, size: 96)
                                 Text("Ask me anything about your life. I'll answer from your notes and tell you where I found it.")
                                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                                 if !container.models.hasModel {

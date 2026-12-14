@@ -107,11 +107,9 @@ struct HopRunGame: View {
                         .overlay(Rectangle().strokeBorder(Theme.black, lineWidth: 2))
                         .offset(x: x, y: -64)
                 }
-                if let stage = container.creature.currentStage {
-                    CreatureSpriteView(sprite: stage.sprite, lineColor: Theme.lineColor(container.creature.line?.color ?? ""), size: 64, animated: false)
-                        .frame(width: 64, height: 64)
-                        .offset(x: 40, y: -64 - model.y)
-                }
+                AnySpriteView(sprite: container.creature.spriteCode, size: 64)
+                    .frame(width: 64, height: 64)
+                    .offset(x: 40, y: -64 - model.y)
                 VStack {
                     Text("\(model.score)").font(.system(size: 40, weight: .heavy, design: .rounded).monospacedDigit())
                     if !model.started { Text("Tap to start, tap to jump").font(.headline) }

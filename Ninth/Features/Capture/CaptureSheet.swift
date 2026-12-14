@@ -87,8 +87,8 @@ struct CaptureSheet: View {
 
     private func savedView(_ s: CaptureService.Saved) -> some View {
         VStack(spacing: 14) {
-            if let state = container.creature.state, let stage = container.creature.currentStage {
-                CreatureSpriteView(sprite: stage.sprite, lineColor: Theme.lineColor(container.creature.line?.color ?? ""), size: 96)
+            if let state = container.creature.state {
+                AnySpriteView(sprite: container.creature.spriteCode, size: 96)
                 Text("+\(s.xp) XP").font(.title2.bold()).foregroundStyle(Theme.accent)
                     .accessibilityLabel("Plus \(s.xp) XP. Total \(state.totalXP).")
             }
