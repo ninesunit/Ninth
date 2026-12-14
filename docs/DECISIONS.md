@@ -4,6 +4,83 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0024: Modules + add-on store
+
+**Context.** Nines wants Ninth "very modular" and to change it often without sideloading.
+
+**Decision.** Every feature is an `AppModule`: it can be a tab (up to 3 between Ninth and More),
+live under More, or be hidden (data kept). Home cards can be reordered/hidden. New behaviour ships
+as JavaScriptCore add-ons through an in-app **add-on store** that reads
+`addons-library/index.json` from the repo's default branch (raw.githubusercontent.com), installs
+into `Ninth/Addons/` and auto-updates library add-ons every 6 h. Approval is per permission set
+(CLAUDE.md §9.2): updates with the same permissions run straight away, new permissions ask again.
+Add-ons Nines writes himself are never touched. `scripts/build-addons-index.py` regenerates the index.
+
+**Consequences.** Native features still need a build, but those arrive through the FlareStore
+source automatically (ADR-0020).
+
+---
+
+## 2026-12-14 — ADR-0023: Eat finds places by itself (Maps + OpenStreetMap, optional Google)
+
+**Context.** "I don't want to manually kick in stuff… find places on Google or other sources…
+niche places." Google Places has the most complete, current data but needs an API key with billing.
+
+**Decision.** The Eat screen searches automatically on open: Apple Maps (`MKLocalSearch`) +
+OpenStreetMap Overpass (free, strong on small local spots), merged and de-duplicated, chains hidden by
+default, "Hidden gems" ranking (high rating, few reviews, not a chain, close). Google Places (New) is
+an **optional provider** when Nines pastes his own key; it is stored only in the Keychain — a
+deliberate, user-entered exception to "no API keys" (CLAUDE.md §2/§16.7: nothing in the repo or app
+binary). Visits log themselves via `CLVisit` (≥15 min at a food POI; needs "Always" location).
+
+**Privacy.** Searching sends approximate location to Apple, the Overpass server and (if keyed)
+Google — an addition to CLAUDE.md §12's network list, explained in the Food finder settings.
+
+---
+
+## 2026-12-14 — ADR-0022: Pixel life RPG replaces creature taming
+
+**Context.** Nines: creature taming felt "lame… no wow"; chose **Pixel life RPG (you)**.
+
+**Decision.** Nines is the hero: a procedural 26×30 pixel sprite (skin, hair style + colour,
+hoodie, gear) drawn by `Shared/HeroSprite.swift`, so Live Activities draw the same hero from an
+appearance code (`hero:…`). Old XP carries over (stats become skills: Mind→Study, Body→Fitness,
+Spark→Craft, Bond→Spirit). Levels use a growing curve (years of headroom); gear unlocks from skill
+levels; ~17 achievements; daily + weekly **quests are derived from XP events Ninth already records**,
+so they track and pay out by themselves — nothing to tick (CLAUDE.md principle 3). Evolutions are
+retired; level-ups get the celebration. Games stay but are hidden by default (Customize).
+
+---
+
+## 2026-12-14 — ADR-0021: Train tab = gym log + run tracker
+
+**Decision.** Built-in Lyfta/Hevy-style gym logging (93-exercise library, programs, prefilled
+progression, PRs + e1RM, rest timer Live Activity, plates, CSV import from Hevy/Strong/Lyfta) and a
+Strava-style GPS run tracker (splits, PBs, voice cues, run-walk intervals, route map). Both save to
+Apple Health and the vault (`Body/Workouts`, `Body/Runs`) and award Fitness XP.
+
+---
+
+## 2026-12-14 — ADR-0020: Updates through a FlareStore source
+
+**Decision.** Every green build publishes a test release and updates a permanent `source` release
+holding `apps.json` (AltStore-style). Nines adds
+`https://github.com/ninesunit/Ninth/releases/download/source/apps.json` in FlareStore once; new
+builds then show up as updates. Version = `0.2.<run number>`. The DB, settings and models are backed
+up to the vault so a reinstall restores everything and never re-downloads the model.
+
+---
+
+## 2026-12-14 — ADR-0019: Uni from a folder, briefings, sounds
+
+**Decision.** Nines links his iCloud trimester folder once; Ninth reads PDFs/Office files/images
+(teaching plans, timetables), auto-creates subjects and assessments, and re-scans for new
+trimesters. Calendar changes (replacement/cancelled classes) are detected per occurrence and
+announced. Morning + night briefing times are configurable. Chiptune sound effects are synthesized
+at runtime (no audio assets).
+
+---
+
 ## 2026-12-14 — ADR-0018: What FlareStore signing grants (from the Phase 0 capability check)
 
 **Evidence.** Nines' capability check on build 0.2.0 (14), iPhone 15, iOS 27.2.1:

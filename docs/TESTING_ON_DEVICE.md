@@ -164,3 +164,41 @@ Do these in any order. Screenshot anything that looks off and say what you expec
 
 **Send Claude:** screenshots of anything ugly/confusing, sentences Ninth misfiled, and a bug
 report (Settings › Report a bug) if anything breaks.
+
+
+## Automate-everything update (0.2.x test releases)
+
+### 0. Install via the source (one time)
+1. FlareStore → Sources → **+** → paste `https://github.com/ninesunit/Ninth/releases/download/source/apps.json`.
+2. Install **Ninth** from that source. From now on new builds show up as updates there.
+3. Open Ninth → Settings → Vault → **Back up now** once the vault is linked. Reinstalls restore from it.
+
+### 1. Hero
+1. First open shows **Make your hero**: pick skin, hair, colour, hoodie → **Start the adventure**.
+   Your old XP carries over (check the level on Home).
+2. Tap the hero (jump + quip), hold it (pet). Tap the name row → hero sheet: skills, achievements, gear.
+3. Quests card on Home: do one (e.g. capture 3 things) → it ticks itself and pays XP with a sound.
+
+### 2. Train
+1. Train → Gym → start today's routine, tick a few sets → rest timer appears on the Lock Screen.
+2. Finish → check Apple Health shows the workout.
+3. Train → Run → start outside for 2 minutes → pause/resume → finish → route map + splits.
+
+### 3. Uni
+1. Uni → **Link trimester folder** → pick your iCloud folder → subjects + assessments appear.
+2. Uni → Timetable → tap a class → map + directions.
+
+### 4. Eat
+1. More → Eat → places near you load by themselves. Try a cuisine chip, $ budget, **Hidden gems**.
+2. Tap the bookmark to save one; tap the arrow for directions.
+3. Slider icon → **Allow "Always" location** to auto-log visits. Optional: paste a Google Places key.
+
+### 5. Modules
+1. More → **Customize** → make Eat a tab, hide Prank kit, reorder Home cards.
+2. More → Rules & add-ons → Add-on store → **Get** "Water tracker" → approve → it shows a card.
+
+### 6. Briefings + sound
+1. Settings → Briefings → set the morning time 5 minutes ahead → lock the phone → notification arrives.
+2. Settings → Sound → volume slider; taps and tabs make little chiptune sounds.
+
+Send screenshots of anything weird + a bug report (Settings → Report a bug).

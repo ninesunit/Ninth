@@ -4,21 +4,20 @@
 
 ## Current status
 
-**All phases built (version 0.2.0), CI green.** Next: Nines tests on the phone, then polish.
-Branch `claude/adoring-cray-qyj5uo`, draft PR into `main`. Every green build is a test release.
+**0.2.x "automate everything" update, CI-built.** Branch `claude/adoring-cray-qyj5uo`, draft PR into
+`main`. Every green build is a test release and appears in FlareStore through the source
+(`https://github.com/ninesunit/Ninth/releases/download/source/apps.json`).
 
-| Phase | What's in | Status |
+| Area | What's in | Status |
 |---|---|---|
-| 0 Pipeline & probes | CI, IPA, test releases, capability probe, debug, bug report, AI Lab | ✅ tested on device |
-| 1 Core brain | Vault link + spec, capture (text/voice) → router (+LLM fallback) → confirm → note + reminders, Inbox, briefing, starters + XP + evolutions, living creature | ✅ built |
-| 2 Uni | Chapters, subjects from calendar, timetable, auto attendance + guard, grades + needed-on-final, exam bosses, flashcards (SM-2, AI or heuristic), screenshot OCR import, chapter close, bridge calendar, next-class Live Activity | ✅ built |
-| 3 Ask Ninth | SQLite + FTS5 index, NLEmbedding semantic search, RAG chat with citations, universal search, daily recap, weekly review | ✅ built |
-| 4 Body | HealthKit sync (workouts, steps, sleep, RHR, weight), Body XP, readiness, tiny missions, jog window (Open-Meteo), Face-ID-gated weekly weight trend | ✅ built |
-| 5 Creature | 12 sprites, moods, living animations, evolutions, creature card, exam bosses | ✅ built (branch/secret forms: later) |
-| 6 Food & Money | Places, picker, spin wheel, two-person swipe, fridge→meal, spend log, receipt OCR, safe-to-spend | ✅ built |
-| 7 Self-evolution | Rules.md engine + “teach Ninth” (patterns or grammar-constrained AI), JavaScriptCore add-ons with permissions + `addons-library/` | ✅ built |
-| 8 Fun & recaps | Hop Run, Quick Draw, Echo; prank kit; month card, season story; On this day; pattern insights | ✅ built |
-| 9 Integrations | Siri/Shortcuts (Add, What's next, Log spend, Focus), location reminders, focus mode + Live Activity, music corner recorder | ✅ built (desktop pet link: later) |
+| Updates | FlareStore source, in-app update check, vault backup of DB/settings/models (no re-download after reinstall) | ✅ built |
+| Hero (pixel life RPG) | Procedural pixel you, creator, levels, 4 skills, auto quests, 17 achievements, gear, level-up screen, new pixel app icon | ✅ built |
+| Train | Gym log (library, programs, PRs, rest timer, plates, CSV import), GPS run tracker (splits, PBs, voice, intervals), Health write | ✅ built |
+| Uni | iCloud trimester folder import (PDF/Office/images), auto subjects + assessments, calendar class-change alerts, timetable grid + room map | ✅ built |
+| Eat | Auto search on open (Apple Maps + OpenStreetMap, optional Google key in Keychain), hidden gems, budget/cuisine/distance, auto visit logging | ✅ built |
+| Modules | Choose tabs, hide modules, reorder Home; add-on store with auto-update | ✅ built |
+| Briefings + sound | Custom morning time, night "tomorrow" briefing, chiptune SFX | ✅ built |
+| Earlier phases 0–9 | Brain/RAG, capture, Body, Money, rules, add-ons, fun, integrations | ✅ built |
 
 ### Known limits
 
@@ -29,10 +28,12 @@ Branch `claude/adoring-cray-qyj5uo`, draft PR into `main`. Every green build is 
 
 ## What's next
 
-1. Nines installs the latest test release and runs the **full checklist** in
-   `docs/TESTING_ON_DEVICE.md`; sends screenshots + bug reports.
-2. Polish pass from his feedback and the CI screenshots (`screenshots.zip` on each test release).
-3. Tag `v1.0.0-beta` once the daily loop feels right.
+1. Nines adds the FlareStore source once, installs the newest test release and runs
+   **"Automate-everything update"** in `docs/TESTING_ON_DEVICE.md`.
+2. Nines sets the repo's default branch to `main` (GitHub → Settings → General) after merging the PR,
+   so the add-on store reads `main`.
+3. Polish from his screenshots; more add-ons in `addons-library/` on request; hero art polish
+   (more hair/outfits, seasonal gear).
 
 ## Notes from the CI bring-up
 
