@@ -260,7 +260,7 @@ final class EatFinder: NSObject, CLLocationManagerDelegate {
         defer { searching = false }
         status = nil
         guard let here = await currentLocation() else {
-            status = "Need your location to find food nearby. Allow it in Settings › Ninth › Location."
+            status = "Need your location to find food nearby. Allow it in Settings › Nyx › Location."
             return
         }
         origin = here.coordinate
@@ -306,7 +306,7 @@ final class EatFinder: NSObject, CLLocationManagerDelegate {
         req.httpMethod = "POST"
         let q = EatMath.overpassQuery(lat: c.latitude, lon: c.longitude, radius: min(radius, 8000))
         req.httpBody = "data=\(q.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")".data(using: .utf8)
-        req.setValue("Ninth-iOS (personal app)", forHTTPHeaderField: "User-Agent")
+        req.setValue("Nyx-iOS (personal app)", forHTTPHeaderField: "User-Agent")
         guard let result = try? await URLSession.shared.data(for: req), (result.1 as? HTTPURLResponse)?.statusCode == 200 else {
             Log.warning("Overpass search failed", category: "eat")
             return []
@@ -398,7 +398,7 @@ final class EatFinder: NSObject, CLLocationManagerDelegate {
         switch manager.authorizationStatus {
         case .authorizedAlways: autoVisits ? "On — food visits log themselves." : "Off"
         case .authorizedWhenInUse: "Needs “Always” location to log visits by itself."
-        case .denied, .restricted: "Location is off for Ninth."
+        case .denied, .restricted: "Location is off for Nyx."
         default: "Not set up yet."
         }
     }

@@ -77,7 +77,7 @@ final class CapabilityProbe {
     private func device() -> ProbeResult {
         let b = BuildInfo.current
         return ProbeResult(id: "device", title: "Device", status: .info,
-                           detail: "\(b.deviceName) (\(b.deviceModel)), \(b.systemVersion), Ninth \(b.display)")
+                           detail: "\(b.deviceName) (\(b.deviceModel)), \(b.systemVersion), Nyx \(b.display)")
     }
 
     private func memory() -> ProbeResult {
@@ -90,7 +90,7 @@ final class CapabilityProbe {
         let status: ProbeResult.Status = limitGB >= 2.5 ? .pass : .warn
         let hint = limitGB >= 3.2 ? "increased limit looks granted" : "default limit (increased-memory-limit probably not granted)"
         return ProbeResult(id: "memory", title: "Memory limit", status: status,
-                           detail: String(format: "≈ %.2f GB for Ninth — %@. %@", limitGB, hint, m.summary))
+                           detail: String(format: "≈ %.2f GB for Nyx — %@. %@", limitGB, hint, m.summary))
     }
 
     private func notifications() async -> ProbeResult {
@@ -99,7 +99,7 @@ final class CapabilityProbe {
         case .authorized, .provisional, .ephemeral:
             return ProbeResult(id: "notifications", title: "Notifications", status: .pass, detail: "Allowed")
         case .denied:
-            return ProbeResult(id: "notifications", title: "Notifications", status: .fail, detail: "Denied — turn on in Settings › Ninth › Notifications")
+            return ProbeResult(id: "notifications", title: "Notifications", status: .fail, detail: "Denied — turn on in Settings › Nyx › Notifications")
         case .notDetermined:
             return ProbeResult(id: "notifications", title: "Notifications", status: .warn, detail: "Not asked yet — tap “Allow notifications” below")
         @unknown default:
@@ -110,7 +110,7 @@ final class CapabilityProbe {
     private func appGroup() -> ProbeResult {
         guard let url = SharedStore.containerURL else {
             return ProbeResult(id: "appGroup", title: "App Group (widgets ↔ app)", status: .fail,
-                               detail: "Not granted by signing. Widgets will still show, but can't read Ninth's data.")
+                               detail: "Not granted by signing. Widgets will still show, but can't read Nyx's data.")
         }
         let testFile = url.appendingPathComponent("probe.txt")
         do {
@@ -127,12 +127,12 @@ final class CapabilityProbe {
 
     private func widgets() -> ProbeResult {
         guard let defaults = SharedStore.defaults else {
-            return ProbeResult(id: "widgets", title: "Widget", status: .warn, detail: "Can't tell without App Group. Add the Ninth widget to your home screen and check it shows.")
+            return ProbeResult(id: "widgets", title: "Widget", status: .warn, detail: "Can't tell without App Group. Add the Nyx widget to your home screen and check it shows.")
         }
         if let date = defaults.object(forKey: SharedStore.Key.lastWidgetRender) as? Date {
             return ProbeResult(id: "widgets", title: "Widget", status: .pass, detail: "Widget last drew itself \(date.formatted(.relative(presentation: .named)))")
         }
-        return ProbeResult(id: "widgets", title: "Widget", status: .warn, detail: "Not seen yet — add the Ninth widget to your home screen, then re-run")
+        return ProbeResult(id: "widgets", title: "Widget", status: .warn, detail: "Not seen yet — add the Nyx widget to your home screen, then re-run")
     }
 
     private func liveActivities() -> ProbeResult {
@@ -141,7 +141,7 @@ final class CapabilityProbe {
         }
         let info = ActivityAuthorizationInfo()
         return ProbeResult(id: "liveActivities", title: "Live Activities", status: info.areActivitiesEnabled ? .pass : .warn,
-                           detail: info.areActivitiesEnabled ? "Enabled — try “Test Live Activity” below" : "Disabled in Settings › Ninth")
+                           detail: info.areActivitiesEnabled ? "Enabled — try “Test Live Activity” below" : "Disabled in Settings › Nyx")
     }
 
     private func health() async -> ProbeResult {
@@ -175,8 +175,8 @@ final class CapabilityProbe {
         let s: ProbeResult.Status
         switch status {
         case .fullAccess, .authorized: (s, detail) = (.pass, "Full access")
-        case .writeOnly: (s, detail) = (.warn, "Write-only — Ninth needs read access for classes")
-        case .denied, .restricted: (s, detail) = (.fail, "Denied — enable in Settings › Ninth › Calendars")
+        case .writeOnly: (s, detail) = (.warn, "Write-only — Nyx needs read access for classes")
+        case .denied, .restricted: (s, detail) = (.fail, "Denied — enable in Settings › Nyx › Calendars")
         case .notDetermined: (s, detail) = (.info, "Not asked yet (Phase 2 asks)")
         @unknown default: (s, detail) = (.info, "Unknown")
         }
@@ -245,7 +245,7 @@ final class CapabilityProbe {
     private func backgroundRefresh() -> ProbeResult {
         switch UIApplication.shared.backgroundRefreshStatus {
         case .available: ProbeResult(id: "bgRefresh", title: "Background refresh", status: .pass, detail: "Available")
-        case .denied: ProbeResult(id: "bgRefresh", title: "Background refresh", status: .warn, detail: "Off for Ninth (Settings › General › Background App Refresh)")
+        case .denied: ProbeResult(id: "bgRefresh", title: "Background refresh", status: .warn, detail: "Off for Nyx (Settings › General › Background App Refresh)")
         case .restricted: ProbeResult(id: "bgRefresh", title: "Background refresh", status: .warn, detail: "Restricted (Low Power Mode or Screen Time)")
         @unknown default: ProbeResult(id: "bgRefresh", title: "Background refresh", status: .info, detail: "Unknown")
         }
@@ -296,7 +296,7 @@ final class CapabilityProbe {
 
     func sendTestNotification() async {
         let content = UNMutableNotificationContent()
-        content.title = "Ninth"
+        content.title = "Nyx"
         content.body = "Oi, it's me. Notifications work lah 👋"
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
@@ -311,7 +311,7 @@ final class CapabilityProbe {
 
     func startTestLiveActivity() {
         guard flags.isOn(.liveActivities) else { return }
-        let attributes = ProbeActivityAttributes(title: "Ninth test")
+        let attributes = ProbeActivityAttributes(title: "Nyx test")
         let state = ProbeActivityAttributes.ContentState(label: "Test countdown", endsAt: Date().addingTimeInterval(120))
         do {
             _ = try Activity.request(attributes: attributes, content: .init(state: state, staleDate: Date().addingTimeInterval(180)))

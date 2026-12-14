@@ -212,11 +212,11 @@ final class AddonStore {
 
     func reload() async {
         let io = vault.io
-        let base = await io.url("Ninth/Addons")
+        let base = await io.url("Nyx/Addons")
         let folders = (try? FileManager.default.contentsOfDirectory(at: base, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
         var found: [Addon] = []
         for f in folders where (try? f.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
-            let rel = "Ninth/Addons/\(f.lastPathComponent)"
+            let rel = "Nyx/Addons/\(f.lastPathComponent)"
             guard let m = try? await io.readText("\(rel)/manifest.json"),
                   let manifest = try? JSONDecoder().decode(AddonManifest.self, from: Data(m.utf8)) else {
                 problems[rel] = "manifest.json missing or invalid"

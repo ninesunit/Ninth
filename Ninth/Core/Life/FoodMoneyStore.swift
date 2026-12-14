@@ -122,7 +122,7 @@ final class FoodMoneyStore {
         if models.loadedInfo != nil {
             let menu = list.prefix(12).enumerated().map { "\($0.offset + 1). \($0.element.name) (\($0.element.cuisine ?? "?"), \(String(repeating: "$", count: $0.element.price)), last \($0.element.lastVisited.map { NoteDate.format($0, includeTime: false) } ?? "never"))" }.joined(separator: "\n")
             let prompt = "Mood: \(mood.isEmpty ? "anything" : mood)\nPlaces:\n\(menu)\n\nPick ONE place number and give one fun short reason. Format: <number>. <reason>"
-            if let out = await models.complete([ChatMessage(role: .system, content: "You are Ninth helping Nines and his girlfriend decide where to eat. Be quick and playful."),
+            if let out = await models.complete([ChatMessage(role: .system, content: "You are Nyx helping Nines and his girlfriend decide where to eat. Be quick and playful."),
                                                 ChatMessage(role: .user, content: prompt)], maxTokens: 60, temperature: 0.8),
                let n = Int(out.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber }), n >= 1, n <= min(12, list.count) {
                 let reason = out.drop { $0.isNumber || $0 == "." || $0 == " " }

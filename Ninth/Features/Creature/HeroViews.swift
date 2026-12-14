@@ -71,13 +71,20 @@ struct HeroCard: View {
         let hero = container.creature
         let mood = hero.mood(hasDeadlineSoon: container.index.hasDeadlineSoon)
         VStack(spacing: 12) {
-            LivingCreatureView(sprite: hero.spriteCode, lineID: "hero", lineColor: Theme.gold, mood: mood, size: 120,
+            LivingCreatureView(sprite: hero.spriteCode, lineID: "nyx", lineColor: Theme.purple, mood: mood, size: 120,
                                externalLine: container.rules.pendingLine) {
                 hero.pet()
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 30)
             .background(HeroScene())
+            .overlay(alignment: .topLeading) {
+                Text("NYX").font(.caption.weight(.black)).tracking(2).foregroundStyle(.white)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Rectangle().fill(Theme.purple))
+                    .overlay(Rectangle().strokeBorder(Theme.black, lineWidth: 2))
+                    .padding(8)
+            }
 
             Button { showSheet = true } label: {
                 VStack(spacing: 6) {
@@ -203,7 +210,7 @@ struct HeroSheet: View {
                             Text("Lv \(hero.skillLevel(stat))").font(.caption.monospacedDigit()).frame(width: 40, alignment: .trailing)
                         }
                     }
-                    Text("Study = classes, deadlines, focus. Fitness = gym, runs, steps. Craft = music, ideas, food spots. Spirit = talking to Ninth + quests.")
+                    Text("Study = classes, deadlines, focus. Fitness = gym, runs, steps. Craft = music, ideas, food spots. Spirit = talking to Nyx + quests.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 .card()
@@ -231,7 +238,7 @@ struct HeroSheet: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Gear", systemImage: "backpack.fill").font(.headline)
-                    Text("Gear unlocks as your skills level up. Tap to equip.").font(.caption).foregroundStyle(.secondary)
+                    Text("New accessories for Nyx unlock as your skills level up. Tap to put them on her.").font(.caption).foregroundStyle(.secondary)
                     let unlocked = hero.unlockedGear
                     ForEach(HeroMath.gear) { g in
                         let has = unlocked.contains(g.id)
@@ -255,7 +262,7 @@ struct HeroSheet: View {
                         .buttonStyle(.plain)
                         .disabled(!has)
                     }
-                    Button("Change look") { editingLook = true }
+                    Button("Customize Nyx") { editingLook = true }
                         .buttonStyle(PixelButtonStyle(fill: Theme.sky, foreground: Theme.black))
                 }
                 .card()
@@ -263,7 +270,7 @@ struct HeroSheet: View {
             .padding()
         }
         .background(Theme.background)
-        .navigationTitle("Hero")
+        .navigationTitle("You & Nyx")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         .sheet(isPresented: $editingLook) { HeroCreatorView(isEditing: true) }
@@ -285,12 +292,13 @@ struct HeroCreatorView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text(isEditing ? "Change your look" : "Make your hero")
+                Text(isEditing ? "Customize Nyx" : "Meet Nyx")
                     .font(.largeTitle.bold())
                     .padding(.top, 20)
                 if !isEditing {
-                    Text("This is you. Classes, gym, runs, music and every capture level you up — automatically. You never lose progress.")
+                    Text("Nyx is your own AI assistant — she lives on your phone, runs offline, and keeps your whole life organised. Make her look how you like; you can change it any time. Everything you do still levels **you** up.")
                         .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
                 HeroSpriteView(look: look, pixel: 7)
                     .padding(.top, 16)
@@ -299,24 +307,42 @@ struct HeroCreatorView: View {
                     .card()
                     .animation(.snappy, value: look)
 
-                TextField("Name", text: $name)
-                    .textInputAutocapitalization(.words)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(Theme.cardBackground))
-                    .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("What should Nyx call you?").font(.subheadline.weight(.semibold))
+                    TextField("Your name", text: $name)
+                        .textInputAutocapitalization(.words)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(Theme.cardBackground))
+                        .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
+                }
 
+                chips("Hair", options: HeroLook.hairStyles, selected: look.hair) { look.hair = $0 }
+                picker("Hair colour", count: HeroSprite.hairColors.count, selected: look.hairColor, color: { HeroSprite.hairColors[$0].0 }) { look.hairColor = $0 }
+                chips("Outfit", options: HeroLook.tops, selected: look.top) { look.top = $0 }
+                picker("Outfit colour", count: HeroSprite.outfits.count, selected: look.outfit, color: { HeroSprite.outfits[$0].0 }) { look.outfit = $0 }
                 picker("Skin", count: HeroSprite.skins.count, selected: look.skin, color: { HeroSprite.skins[$0].0 }) { look.skin = $0 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Hair").font(.subheadline.weight(.semibold))
-                    Picker("Hair", selection: $look.hair) {
-                        ForEach(HeroLook.hairStyles, id: \.self) { Text($0.capitalized).tag($0) }
+                    Text("Accessories").font(.subheadline.weight(.semibold))
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                        ForEach(HeroLook.freeGear + HeroMath.gear.filter { container.creature.unlockedGear.contains($0.id) }.map(\.id), id: \.self) { g in
+                            let on = look.gear.contains(g)
+                            Button {
+                                if on { look.gear.removeAll { $0 == g } } else { look.gear.append(g) }
+                                SoundFX.shared.play(.select)
+                            } label: {
+                                Text(g == "star" ? "Star clip" : g.capitalized)
+                                    .font(.caption.weight(.bold))
+                                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                                    .background(RoundedRectangle(cornerRadius: 8).fill(on ? Theme.purple : Theme.purple.opacity(0.15)))
+                                    .foregroundStyle(on ? .white : .primary)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .pickerStyle(.segmented)
                 }
-                picker("Hair colour", count: HeroSprite.hairColors.count, selected: look.hairColor, color: { HeroSprite.hairColors[$0].0 }) { look.hairColor = $0 }
-                picker("Hoodie", count: HeroSprite.outfits.count, selected: look.outfit, color: { HeroSprite.outfits[$0].0 }) { look.outfit = $0 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button(isEditing ? "Save" : "Start the adventure") {
+                Button(isEditing ? "Save" : "Say hi to Nyx") {
                     SoundFX.shared.play(.levelUp)
                     if isEditing {
                         container.creature.look = look
@@ -338,6 +364,25 @@ struct HeroCreatorView: View {
             look = container.creature.look
             name = container.creature.state?.nickname ?? "Nines"
         }
+    }
+
+    private func chips(_ title: String, options: [String], selected: String, set: @escaping (String) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.subheadline.weight(.semibold))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+                ForEach(options, id: \.self) { o in
+                    Button { set(o); SoundFX.shared.play(.select) } label: {
+                        Text(o == "spacebuns" ? "Space buns" : (o == "twintails" ? "Twin tails" : o.capitalized))
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(o == selected ? Theme.gold : Theme.gold.opacity(0.12)))
+                            .foregroundStyle(o == selected ? Theme.black : .primary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func picker(_ title: String, count: Int, selected: Int, color: @escaping (Int) -> UInt32, set: @escaping (Int) -> Void) -> some View {

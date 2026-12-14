@@ -41,7 +41,7 @@ struct Rule: Equatable, Sendable, Identifiable {
         }
         let then: String = switch action {
         case .notify: "remind you: “\(text)”"
-        case .say: "Ninth says: “\(text)”"
+        case .say: "Nyx says: “\(text)”"
         case .xp: "+\(amount) XP"
         case .task: "add task “\(text)”"
         }
@@ -160,7 +160,7 @@ final class RuleEngine {
     private let vault: VaultStore
     private let creature: CreatureStore
     private let models: ModelManager
-    static let path = "Ninth/Brain/Rules.md"
+    static let path = "Nyx/Brain/Rules.md"
 
     init(vault: VaultStore, creature: CreatureStore, models: ModelManager) {
         self.vault = vault
@@ -193,7 +193,7 @@ final class RuleEngine {
         switch rule.action {
         case .notify:
             let c = UNMutableNotificationContent()
-            c.title = "Ninth"
+            c.title = "Nyx"
             c.body = rule.text
             c.sound = .default
             try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "rule.\(UUID().uuidString)", content: c,
@@ -222,7 +222,7 @@ final class RuleEngine {
         for (i, rule) in rules.enumerated() where rule.trigger == .daily && rule.action == .notify {
             guard let time = rule.time, let h = Int(time.prefix(2).filter(\.isNumber)), let m = Int(time.suffix(2)) else { continue }
             let c = UNMutableNotificationContent()
-            c.title = "Ninth"
+            c.title = "Nyx"
             c.body = rule.text
             c.sound = .default
             var comps = DateComponents(); comps.hour = h; comps.minute = m
@@ -254,7 +254,7 @@ final class RuleEngine {
 
     func append(_ rule: Rule) async {
         let block = "\n```yaml\n\(rule.yaml)\n```\n"
-        try? await vault.io.append(block, to: Self.path, header: "# Rules\n\nIf-this-then-that rules Ninth follows.\n")
+        try? await vault.io.append(block, to: Self.path, header: "# Rules\n\nIf-this-then-that rules Nyx follows.\n")
         await reload()
     }
 }

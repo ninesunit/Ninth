@@ -20,7 +20,7 @@ final class VoiceCapture {
         errorMessage = nil
         transcript = ""
         guard await Self.requestPermissions() else {
-            errorMessage = "Ninth needs Microphone + Speech Recognition access (Settings › Ninth)."
+            errorMessage = "Nyx needs Microphone + Speech Recognition access (Settings › Nyx)."
             return
         }
         guard let recognizer, recognizer.isAvailable else {

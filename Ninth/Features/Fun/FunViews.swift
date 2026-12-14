@@ -6,7 +6,7 @@ import UserNotifications
 
 struct PrankKitView: View {
     @State private var active: Prank?
-    @State private var notifTitle = "Ninth"
+    @State private var notifTitle = "Nyx"
     @State private var notifBody = ""
     @State private var delay = 10.0
     @State private var scheduled = false
@@ -37,7 +37,7 @@ struct PrankKitView: View {
                 }
                 .buttonStyle(PixelButtonStyle(fill: Theme.purple))
                 .disabled(notifBody.isEmpty)
-                Text("It shows as a notification from Ninth with your text. Don't impersonate banks or real people.").font(.caption2).foregroundStyle(.secondary)
+                Text("It shows as a notification from Nyx with your text. Don't impersonate banks or real people.").font(.caption2).foregroundStyle(.secondary)
             }
             .card()
         }
@@ -147,7 +147,7 @@ struct RecapsView: View {
                                      color: Theme.lineColor(container.creature.line?.color ?? ""))
                 card
                 if let image = ImageRenderer(content: card.frame(width: 360).padding().background(Theme.background)).uiImage {
-                    ShareLink(item: Image(uiImage: image), preview: SharePreview("My month with Ninth", image: Image(uiImage: image))) {
+                    ShareLink(item: Image(uiImage: image), preview: SharePreview("My month with Nyx", image: Image(uiImage: image))) {
                         Label("Share month card", systemImage: "square.and.arrow.up")
                     }
                 }
@@ -266,7 +266,7 @@ struct SeasonRecapView: View {
         TabView(selection: $page) {
             slide(Theme.purple) {
                 Text(chapter?.name ?? "This season").font(.largeTitle.bold())
-                Text("Your season, by Ninth").font(.title3)
+                Text("Your season, by Nyx").font(.title3)
             }.tag(0)
             slide(Theme.mind) {
                 Text("\(stats?.captures ?? 0)").font(.system(size: 80, weight: .heavy))

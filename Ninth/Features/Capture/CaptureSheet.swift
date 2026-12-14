@@ -35,7 +35,7 @@ struct CaptureSheet: View {
                 .padding()
             }
             .background(Theme.background)
-            .navigationTitle("Tell Ninth")
+            .navigationTitle("Tell Nyx")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { voice.stop(); dismiss() } }

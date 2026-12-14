@@ -154,7 +154,7 @@ final class UniStore {
                 note["type"] = "subject"
                 note["code"] = subject.code
                 note["name"] = name
-                note.body = "# \(subject.code) \(name)\n\nLecturer:\nRooms:\n\nDrop slides/PDFs into `Materials/` and Ninth will index them.\n"
+                note.body = "# \(subject.code) \(name)\n\nLecturer:\nRooms:\n\nDrop slides/PDFs into `Materials/` and Nyx will index them.\n"
                 try await vault.io.writeText(note.serialized(), to: "\(folder)/\(subject.code).md")
             }
         } catch {

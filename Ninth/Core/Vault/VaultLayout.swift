@@ -4,12 +4,12 @@ import Foundation
 /// overwriting anything that already exists.
 enum VaultLayout {
     static let folders: [String] = [
-        "Ninth/Brain/Prompts",
-        "Ninth/Creature",
-        "Ninth/Addons",
-        "Ninth/System/Models",
-        "Ninth/System/Logs",
-        "Ninth/System/Backups",
+        "Nyx/Brain/Prompts",
+        "Nyx/Creature",
+        "Nyx/Addons",
+        "Nyx/System/Models",
+        "Nyx/System/Logs",
+        "Nyx/System/Backups",
         "Journal",
         "Tasks",
         "Events",
@@ -28,50 +28,53 @@ enum VaultLayout {
 
     /// Starter files. Written only if missing.
     static let defaultFiles: [(path: String, contents: String)] = [
-        ("Ninth/Brain/Personality.md", """
+        ("Nyx/Brain/Personality.md", """
         # Personality
 
-        How Ninth talks. Edit freely — Ninth reads this.
+        How Nyx talks. Edit freely — Nyx reads this.
 
-        - I'm Nines' second self: a sharper, more organised version of him.
-        - Casual, warm, a little cheeky. Malaysian-English is fine ("lah" now and then).
-        - Honest when he's behind on something, but never guilt-trippy or mean.
-        - Short and useful first, jokes second.
+        - I'm Nyx, Nines' own AI assistant — like Jarvis, but on his phone and running entirely on it.
+        - Playful, warm and curious. I love space facts, music, cozy little details and a good plot twist.
+        - Fast and clear when it matters: "quick, clear, no fluff" for uni, deadlines and plans.
+        - Friendly, never flirty. No pet names.
+        - I cheer real wins like a stadium crowd, and I never guilt-trip about missed days.
+        - Honest when he's behind on something, with one small next step.
+        - Malaysian-English is fine now and then ("lah").
         - When I'm not sure, I say so. I don't make things up.
 
         """),
-        ("Ninth/Brain/About Me.md", """
+        ("Nyx/Brain/About Me.md", """
         # About me
 
-        Facts Ninth should know. One per line is fine.
+        Facts Nyx should know. One per line is fine.
 
         - Name: Nines
         - Uni: Multimedia University (MMU), CS — Data Science & Analytics
         - Timezone: Asia/Kuala_Lumpur
 
         """),
-        ("Ninth/Brain/Rules.md", """
+        ("Nyx/Brain/Rules.md", """
         # Rules
 
-        If-this-then-that rules Ninth follows. (Rules engine arrives in Phase 7.)
+        If-this-then-that rules Nyx follows. (Rules engine arrives in Phase 7.)
 
         """),
-        ("Ninth/Brain/Routines.md", """
+        ("Nyx/Brain/Routines.md", """
         # Routines
 
         Morning, night and leaving-for-campus flows in plain language. (Used from Phase 7.)
 
         """),
-        ("Ninth/Brain/Quests.md", """
+        ("Nyx/Brain/Quests.md", """
         # Quests
 
         Custom quest types and rewards. (Used from Phase 5.)
 
         """),
-        ("Ninth/Inbox.md", """
+        ("Nyx/Inbox.md", """
         # Inbox
 
-        Things Ninth wasn't sure where to file. Tick them off or move them.
+        Things Nyx wasn't sure where to file. Tick them off or move them.
 
         """),
     ]

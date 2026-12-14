@@ -67,7 +67,7 @@ final class JournalService {
             text = ai.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         do {
-            try await vault.io.append("\n## Ninth's recap\n\(text)\n", to: "Journal/\(f.day).md",
+            try await vault.io.append("\n## Nyx's recap\n\(text)\n", to: "Journal/\(f.day).md",
                                       header: "---\ntype: journal\ndate: \(f.day)\n---\n# \(f.day)\n")
             UserDefaults.standard.set(true, forKey: key)
             Log.info("Daily recap written", category: "journal")

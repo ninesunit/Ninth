@@ -89,7 +89,7 @@ struct UniView: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Link your trimester folder").font(.title2.bold())
-                Text("Pick the iCloud folder with your uni files once. Ninth reads every PDF, slide, doc and screenshot, creates your subjects, assessments and deadlines, and keeps checking for new files — every trimester.")
+                Text("Pick the iCloud folder with your uni files once. Nyx reads every PDF, slide, doc and screenshot, creates your subjects, assessments and deadlines, and keeps checking for new files — every trimester.")
                     .font(.subheadline).foregroundStyle(.secondary)
                 FolderPickHint(example: "your trimester folder")
                 Button { pickFolder() } label: { Label("Choose folder", systemImage: "folder") }
@@ -541,7 +541,7 @@ struct CloseChapterView: View {
                 Text("+300 Mind XP. Check if your creature evolved!").font(.headline).foregroundStyle(Theme.accent)
             } else {
                 Text("Close \(chapter.name)?").font(.title2.bold())
-                Text("Ninth archives the subjects, writes a summary to Uni/Archive/, and gives your creature a big XP bonus. Your notes stay exactly where they are.")
+                Text("Nyx archives the subjects, writes a summary to Uni/Archive/, and gives your creature a big XP bonus. Your notes stay exactly where they are.")
                     .foregroundStyle(.secondary)
                 Button("Close chapter") { Task { summary = await container.uni.closeChapter(chapter) } }
                     .buttonStyle(PixelButtonStyle(fill: Theme.mind))

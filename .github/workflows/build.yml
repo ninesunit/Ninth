@@ -254,7 +254,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: Ninth ${{ needs.build.outputs.marketing }} (${{ needs.build.outputs.short_sha }})
+          name: Nyx ${{ needs.build.outputs.marketing }} (${{ needs.build.outputs.short_sha }})
           body_path: notes.md
           files: |
             dist/*.ipa
@@ -274,18 +274,18 @@ jobs:
           NOTES=$(git log -1 --format='%s' | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().strip()))')
           cat > apps.json <<JSON
           {
-            "name": "Ninth",
+            "name": "Nyx",
             "identifier": "com.ninesunit.ninth.source",
             "subtitle": "Nines' second self",
             "iconURL": "${ICON}",
             "website": "https://github.com/${GITHUB_REPOSITORY}",
             "tintColor": "#8F6BFA",
             "apps": [{
-              "name": "Ninth",
+              "name": "Nyx",
               "bundleIdentifier": "com.ninesunit.ninth",
               "developerName": "Nines",
               "subtitle": "Second brain, uni, gym and life — on-device",
-              "localizedDescription": "Ninth: your second self. Local AI, Obsidian vault, uni, gym, runs and life RPG.",
+              "localizedDescription": "Nyx: your own on-device AI assistant and second brain. Uni, gym, runs, food, life RPG.",
               "iconURL": "${ICON}",
               "tintColor": "#8F6BFA",
               "category": "lifestyle",
@@ -309,8 +309,8 @@ jobs:
           }
           JSON
           python3 -m json.tool apps.json > /dev/null
-          gh release view source >/dev/null 2>&1 || gh release create source --prerelease --title "Ninth update source (add this to FlareStore)" \
-            --notes "Add this URL as a source in FlareStore to get every Ninth update automatically: https://github.com/${GITHUB_REPOSITORY}/releases/download/source/apps.json"
+          gh release view source >/dev/null 2>&1 || gh release create source --prerelease --title "Nyx update source (add this to FlareStore)" \
+            --notes "Add this URL as a source in FlareStore to get every Nyx update automatically: https://github.com/${GITHUB_REPOSITORY}/releases/download/source/apps.json"
           cp Ninth/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png icon.png
           gh release upload source apps.json icon.png --clobber
 

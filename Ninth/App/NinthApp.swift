@@ -93,14 +93,14 @@ struct LockScreen: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.fill").font(.system(size: 44))
-            Text("Ninth is locked").font(.title2.bold())
-            Button("Unlock") { Task { if await PrivacyLock.authenticate(reason: "Unlock Ninth") { unlocked() } } }
+            Text("Nyx is locked").font(.title2.bold())
+            Button("Unlock") { Task { if await PrivacyLock.authenticate(reason: "Unlock Nyx") { unlocked() } } }
                 .buttonStyle(PixelButtonStyle())
                 .frame(width: 200)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.ultraThickMaterial)
-        .task { if await PrivacyLock.authenticate(reason: "Unlock Ninth") { unlocked() } }
+        .task { if await PrivacyLock.authenticate(reason: "Unlock Nyx") { unlocked() } }
     }
 }
 

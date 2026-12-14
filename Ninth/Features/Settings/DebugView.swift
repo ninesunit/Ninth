@@ -41,7 +41,7 @@ struct DebugView: View {
 
             Section("Storage") {
                 LabeledContent("App Group", value: SharedStore.isAvailable ? "available" : "missing")
-                LabeledContent("Logs folder", value: "Files › On My iPhone › Ninth › Logs")
+                LabeledContent("Logs folder", value: "Files › On My iPhone › Nyx › Logs")
                 LabeledContent("Vault", value: container.vault.statusSummary)
                 LabeledContent("Indexed items", value: "\(container.index.items.count) (\(container.index.openItems.count) open)")
                 LabeledContent("Inbox", value: "\(container.index.inbox.count)")

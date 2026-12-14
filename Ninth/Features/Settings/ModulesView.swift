@@ -52,7 +52,7 @@ struct ModulesView: View {
                 .onMove { m.moveTabs(from: $0, to: $1) }
                 .onDelete { idx in for i in idx { m.setTab(m.tabs[i], false) } }
             } header: {
-                Text("Tabs (up to \(ModuleLayout.maxTabs), between Ninth and More)")
+                Text("Tabs (up to \(ModuleLayout.maxTabs), between Nyx and More)")
             } footer: {
                 Text("Drag to reorder, swipe to remove. Add more below.")
             }

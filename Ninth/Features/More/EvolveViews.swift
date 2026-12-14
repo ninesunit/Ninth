@@ -11,7 +11,7 @@ struct EvolveView: View {
     var body: some View {
         Dashboard {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Teach Ninth a rule").font(.title3.bold())
+                Text("Teach Nyx a rule").font(.title3.bold())
                 TextField("e.g. remind me to stretch after every jog", text: $sentence, axis: .vertical)
                     .padding(10).background(RoundedRectangle(cornerRadius: 8).fill(Theme.background))
                 Button(learning ? "Learning…" : "Teach") {
@@ -29,7 +29,7 @@ struct EvolveView: View {
                 .buttonStyle(PixelButtonStyle(fill: Theme.grape))
                 .disabled(sentence.isEmpty || learning)
                 if let learned { Text(learned).font(.caption) }
-                Text("Rules live in Ninth/Brain/Rules.md — edit them in Obsidian too.").font(.caption2).foregroundStyle(.secondary)
+                Text("Rules live in Nyx/Brain/Rules.md — edit them in Obsidian too.").font(.caption2).foregroundStyle(.secondary)
             }
             .card(tint: Theme.grape)
 
@@ -45,7 +45,7 @@ struct EvolveView: View {
             SectionHeader("Add-ons", symbol: "puzzlepiece.extension")
             AddonStoreSection()
             if container.addons.addons.isEmpty {
-                Text("Nothing installed yet — grab one from the store above. Add-ons live in your vault's Ninth/Addons/.")
+                Text("Nothing installed yet — grab one from the store above. Add-ons live in your vault's Nyx/Addons/.")
                     .font(.subheadline).foregroundStyle(.secondary).card()
             }
             ForEach(container.addons.addons) { addon in
@@ -187,7 +187,7 @@ struct PlacesRemindersView: View {
                 }
                 .pickerStyle(.segmented)
                 Button("I'm at \(name) now — save it") {
-                    Task { status = await places.saveCurrent(as: name) ? "Saved \(name)." : "Couldn't get your location (check Settings › Ninth › Location)." }
+                    Task { status = await places.saveCurrent(as: name) ? "Saved \(name)." : "Couldn't get your location (check Settings › Nyx › Location)." }
                 }
                 .buttonStyle(PixelButtonStyle(fill: Theme.green, foreground: Theme.black))
                 if let status { Text(status).font(.caption) }
@@ -198,7 +198,7 @@ struct PlacesRemindersView: View {
             ForEach(places.savedPlaces, id: \.name) { p in
                 Label(p.name.capitalized, systemImage: "mappin.circle.fill").card()
             }
-            Text("Then just capture: “when I get home remind me to charge my laptop”. Ninth reminds you when you arrive.")
+            Text("Then just capture: “when I get home remind me to charge my laptop”. Nyx reminds you when you arrive.")
                 .font(.subheadline).foregroundStyle(.secondary).card()
         }
         .navigationTitle("Place reminders")

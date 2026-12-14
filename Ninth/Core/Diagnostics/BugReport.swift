@@ -26,10 +26,10 @@ struct BugReport: Sendable {
 
     func markdown() -> String {
         var out: [String] = []
-        out.append("# Ninth bug report")
+        out.append("# Nyx bug report")
         out.append("")
         out.append("- **Created:** \(LogEntry.timestampFormatter.string(from: createdAt))")
-        out.append("- **App:** Ninth \(build.display)")
+        out.append("- **App:** Nyx \(build.display)")
         out.append("- **Device:** \(build.deviceName) (`\(build.deviceModel)`), \(build.systemVersion)")
         if let memory {
             out.append("- **Memory:** \(memory.summary)")

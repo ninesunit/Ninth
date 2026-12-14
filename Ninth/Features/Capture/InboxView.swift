@@ -8,7 +8,7 @@ struct InboxView: View {
     var body: some View {
         List {
             if container.index.inbox.isEmpty {
-                Text("Inbox zero. Ninth filed everything 👌").foregroundStyle(.secondary)
+                Text("Inbox zero. Nyx filed everything 👌").foregroundStyle(.secondary)
             }
             ForEach(container.index.inbox) { entry in
                 VStack(alignment: .leading, spacing: 6) {

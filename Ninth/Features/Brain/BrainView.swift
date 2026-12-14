@@ -15,7 +15,7 @@ struct BrainView: View {
                 HStack(spacing: 14) {
                     Image(systemName: "bubble.left.and.text.bubble.right.fill").font(.title).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Ask Ninth").font(.title3.bold())
+                        Text("Ask Nyx").font(.title3.bold())
                         Text("“When's my DSA quiz?” · “What did I say about that cafe?”").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -65,7 +65,7 @@ struct BrainView: View {
 
                 SectionHeader("Patterns", symbol: "chart.xyaxis.line")
                 if container.journal.insights.isEmpty {
-                    Text("Ninth needs a couple of weeks of your data before it spots patterns. Keep capturing and moving.")
+                    Text("Nyx needs a couple of weeks of your data before it spots patterns. Keep capturing and moving.")
                         .font(.subheadline).foregroundStyle(.secondary).card()
                 }
                 ForEach(container.journal.insights) { insight in
@@ -193,7 +193,7 @@ struct JournalListView: View {
     var body: some View {
         List {
             if entries.isEmpty {
-                Text("Journal entries and Ninth's nightly recaps show up here.").foregroundStyle(.secondary)
+                Text("Journal entries and Nyx's nightly recaps show up here.").foregroundStyle(.secondary)
             }
             ForEach(entries) { e in
                 NavigationLink { NoteView(path: e.path) } label: {

@@ -87,7 +87,7 @@ struct HomeView: View {
                     Label(message, systemImage: "exclamationmark.circle")
                         .font(.footnote).foregroundStyle(Theme.orange)
                 } else {
-                    Text("Your eBwise + Outlook classes are already in the iPhone Calendar — Ninth just reads them.")
+                    Text("Your eBwise + Outlook classes are already in the iPhone Calendar — Nyx just reads them.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -112,7 +112,7 @@ struct HomeView: View {
             captureWithVoice = false
             showCapture = true
         } label: {
-            Label("Tell Ninth something", systemImage: "plus.bubble.fill")
+            Label("Tell Nyx something", systemImage: "plus.bubble.fill")
                 .font(.title3.bold())
                 .padding(.vertical, 6)
         }

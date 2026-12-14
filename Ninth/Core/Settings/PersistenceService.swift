@@ -11,10 +11,10 @@ import GRDB
 @MainActor
 @Observable
 final class PersistenceService {
-    static let folder = "Ninth/System/Backups/app-state"
-    static let modelsFolder = "Ninth/System/Models"
+    static let folder = "Nyx/System/Backups/app-state"
+    static let modelsFolder = "Nyx/System/Models"
     private static let settingPrefixes = ["flag.", "money.", "calendar.", "briefing.", "weather.", "places.", "body.", "addon.",
-                                          "ai.", "uni.", "sound.", "modules.", "eat.", "hero.", "creature.", "debug."]
+                                          "ai.", "uni.", "sound.", "modules.", "eat.", "hero.", "nyx.", "creature.", "debug."]
 
     private(set) var lastBackup: Date? = UserDefaults.standard.object(forKey: "persistence.lastBackup") as? Date
     private(set) var lastRestore: String?
@@ -61,7 +61,7 @@ final class PersistenceService {
             ---
             # App backup
 
-            Ninth's database and settings, so a reinstall restores everything. Don't edit these files.
+            Nyx's database and settings, so a reinstall restores everything. Don't edit these files.
 
             """, to: "\(Self.folder)/README.md")
             lastBackup = Date()

@@ -73,7 +73,7 @@ final class CaptureService {
             }
             let toInbox = draft.confidence < CaptureRouter.inboxThreshold
             if toInbox {
-                try await io.append(NoteWriter.inboxLine(for: draft, filedAt: path), to: "Ninth/Inbox.md", header: "# Inbox\n\n")
+                try await io.append(NoteWriter.inboxLine(for: draft, filedAt: path), to: "Nyx/Inbox.md", header: "# Inbox\n\n")
             }
 
             var scheduled = 0

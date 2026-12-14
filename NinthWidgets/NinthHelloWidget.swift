@@ -49,7 +49,7 @@ struct HelloWidgetView: View {
             HStack(spacing: 6) {
                 Image(systemName: "oval.portrait.fill")
                     .foregroundStyle(LinearGradient(colors: [.blue, .green, .orange], startPoint: .topLeading, endPoint: .bottomTrailing))
-                Text(entry.creatureName ?? "Ninth").font(.headline).lineLimit(1)
+                Text(entry.creatureName ?? "Nyx").font(.headline).lineLimit(1)
             }
             if let next = entry.nextUp {
                 Text(next).font(.subheadline.weight(.semibold)).lineLimit(family == .systemSmall ? 3 : 2)
@@ -67,7 +67,7 @@ struct HelloWidgetView: View {
                     Text(summary).font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
-                Text("No App Group — can't read Ninth's data")
+                Text("No App Group — can't read Nyx's data")
                     .font(.caption2).foregroundStyle(.orange)
             }
         }
@@ -81,8 +81,8 @@ struct NinthHelloWidget: Widget {
         StaticConfiguration(kind: "NinthHello", provider: HelloProvider()) { entry in
             HelloWidgetView(entry: entry)
         }
-        .configurationDisplayName("Ninth")
-        .description("Your Ninth, on the home screen.")
+        .configurationDisplayName("Nyx")
+        .description("Your Nyx, on the home screen.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -80,10 +80,20 @@ final class HeroTests: XCTestCase {
     }
 
     func testLookCodeRoundTrip() {
-        let look = HeroLook(skin: 2, hair: "bun", hairColor: 3, outfit: 4, gear: ["cape", "guitar"])
+        let look = HeroLook(skin: 2, hair: "twintails", hairColor: 3, outfit: 4, top: "jacket", gear: ["cape", "guitar", "star", "dumbbell", "headphones", "glasses", "scarf", "book", "crown"])
         XCTAssertEqual(HeroLook(code: look.code), look)
         XCTAssertEqual(HeroLook(code: HeroLook().code), HeroLook())
         XCTAssertNil(HeroLook(code: "creature_wickling"))
+        // Old hero codes (no outfit style) still decode; old JSON without new keys too.
+        XCTAssertEqual(HeroLook(code: "hero:1|spiky|0|0|headphones")?.top, "dress")
+        let old = try! JSONDecoder().decode(HeroLook.self, from: Data(#"{"skin":2,"hair":"spiky","hairColor":1,"outfit":3,"gear":[]}"#.utf8))
+        XCTAssertEqual(old.skin, 2)
+        for hair in HeroLook.hairStyles + ["spiky"] {
+            for top in HeroLook.tops {
+                let g = HeroSprite.grid(HeroLook(hair: hair, top: top))
+                for ch in Set(g.joined()) where ch != "." { XCTAssertNotNil(HeroSprite.rgb(ch, HeroLook()), "\(hair)/\(top): no colour for \(ch)") }
+            }
+        }
         let grid = HeroSprite.grid(look)
         XCTAssertEqual(grid.count, HeroSprite.height)
         XCTAssertTrue(grid.allSatisfy { $0.count == HeroSprite.width })

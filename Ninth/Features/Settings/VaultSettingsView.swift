@@ -33,8 +33,8 @@ struct VaultSettingsView: View {
                 }
             } footer: {
                 Text(container.vault.isLinked
-                     ? "Ninth reads and writes plain Markdown here. Your own notes are never deleted or rewritten."
-                     : "Until you link your Obsidian vault, notes are kept in Files › On My iPhone › Ninth › NinthVault.")
+                     ? "Nyx reads and writes plain Markdown here. Your own notes are never deleted or rewritten."
+                     : "Until you link your Obsidian vault, notes are kept in Files › On My iPhone › Nyx › NinthVault.")
             }
 
             Section("Link") {
@@ -66,7 +66,7 @@ struct VaultSettingsView: View {
                 2. Go to **iCloud Drive › Obsidian**.
                 3. Tap your vault folder once so you're **inside** it, then tap **Open** (top right).
                    Picked the Obsidian folder by mistake? Fine — Nyx finds the vault inside.
-                Ninth adds its folders (Ninth/, Tasks/, Uni/…) only where they're missing.
+                Nyx adds its folders (Nyx/, Tasks/, Uni/…) only where they're missing.
                 """)
                 .font(.footnote)
             }
@@ -94,12 +94,12 @@ struct CalendarSettingsView: View {
                     if let message = calendar.connectMessage {
                         Text(message).font(.footnote).foregroundStyle(Theme.orange)
                     }
-                    Button("Open iPhone Settings for Ninth") {
+                    Button("Open iPhone Settings for Nyx") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
                 }
             } footer: {
-                Text("Ninth reads the iPhone Calendar, which already includes your eBwise, Outlook and Google calendars. Nothing is sent anywhere.")
+                Text("Nyx reads the iPhone Calendar, which already includes your eBwise, Outlook and Google calendars. Nothing is sent anywhere.")
             }
 
             Section {

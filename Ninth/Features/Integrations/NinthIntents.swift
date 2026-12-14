@@ -4,20 +4,20 @@ import Foundation
 /// Siri + Shortcuts (CLAUDE.md §7.2 / Phase 9). They run in the app process, so they work
 /// even though the App Group isn't granted by the signing service.
 struct AddToNinthIntent: AppIntent {
-    static var title: LocalizedStringResource { "Add to Ninth" }
-    static var description: IntentDescription { IntentDescription("Tell Ninth anything — it files it, sets reminders and gives your creature XP.") }
+    static var title: LocalizedStringResource { "Add to Nyx" }
+    static var description: IntentDescription { IntentDescription("Tell Nyx anything — it files it, sets reminders and gives your creature XP.") }
 
     @Parameter(title: "What", requestValueDialog: "What should I remember?")
     var text: String
 
-    static var parameterSummary: some ParameterSummary { Summary("Add \(\.$text) to Ninth") }
+    static var parameterSummary: some ParameterSummary { Summary("Add \(\.$text) to Nyx") }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let container = AppContainer.shared
         let draft = await container.capture.proposeSmart(text)
         guard let saved = await container.capture.save(draft) else {
-            return .result(dialog: "Couldn't save that, sorry. Open Ninth and try again.")
+            return .result(dialog: "Couldn't save that, sorry. Open Nyx and try again.")
         }
         var line = "Got it — filed as \(saved.kind.label.lowercased())"
         if let due = draft.due { line += ", \(ReminderPlanner.describe(due, hasTime: draft.dueHasTime, now: Date()))" }
@@ -73,7 +73,7 @@ struct StartFocusIntent: AppIntent {
 struct NinthShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddToNinthIntent(), phrases: ["Add to \(.applicationName)", "Tell \(.applicationName)", "Remember with \(.applicationName)"],
-                    shortTitle: "Add to Ninth", systemImageName: "plus.bubble")
+                    shortTitle: "Add to Nyx", systemImageName: "plus.bubble")
         AppShortcut(intent: WhatsNextIntent(), phrases: ["What's next in \(.applicationName)", "Ask \(.applicationName) what's next"],
                     shortTitle: "What's next", systemImageName: "calendar")
         AppShortcut(intent: LogSpendIntent(), phrases: ["Log a spend in \(.applicationName)"],

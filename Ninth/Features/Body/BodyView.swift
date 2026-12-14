@@ -12,7 +12,7 @@ struct BodyView: View {
             if !body.authorized {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Connect Apple Health").font(.title2.bold())
-                    Text("Lyfta and Strava already write your workouts to Health. Ninth reads them (plus steps and sleep) so your creature grows when you move. Nothing leaves your phone.")
+                    Text("Lyfta and Strava already write your workouts to Health. Nyx reads them (plus steps and sleep) so your creature grows when you move. Nothing leaves your phone.")
                         .font(.subheadline).foregroundStyle(.secondary)
                     Button("Connect") { Task { await body.connect() } }.buttonStyle(PixelButtonStyle(fill: Theme.body, foreground: Theme.black))
                     if let e = body.lastError { Text(e).font(.footnote).foregroundStyle(Theme.rose) }
@@ -165,7 +165,7 @@ struct FocusView: View {
         Dashboard {
             if let r = focus.running {
                 VStack(spacing: 16) {
-                    LivingCreatureView(sprite: container.creature.spriteCode, lineID: "hero", lineColor: Theme.purple, mood: .studying, size: 120)
+                    LivingCreatureView(sprite: container.creature.spriteCode, lineID: "nyx", lineColor: Theme.purple, mood: .studying, size: 120)
                     Text(timerInterval: Date()...max(Date(), r.end), countsDown: true)
                         .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
                     Text("\(r.kind.label)\(r.subject.map { " · \($0)" } ?? "")").foregroundStyle(.secondary)

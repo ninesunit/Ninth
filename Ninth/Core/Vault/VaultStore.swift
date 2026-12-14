@@ -56,6 +56,7 @@ final class VaultStore {
 
     /// Creates missing folders + starter files.
     func prepare() async {
+        await migrateNinthFolder()
         do {
             let created = try await io.ensureLayout()
             if !created.isEmpty {
@@ -69,9 +70,27 @@ final class VaultStore {
         await refreshLocalCount()
     }
 
+    /// Ninth was renamed to Nyx: move the app's own folder `Ninth/` → `Nyx/` once, coordinated so iCloud
+    /// stays happy. Never merges or overwrites: if both exist, nothing moves.
+    private func migrateNinthFolder() async {
+        let old = await io.url("Ninth"), new = await io.url("Nyx")
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: old.path), !fm.fileExists(atPath: new.path) else { return }
+        var coordError: NSError?
+        var moveError: Error?
+        NSFileCoordinator().coordinate(writingItemAt: old, options: .forMoving, writingItemAt: new, options: .forReplacing, error: &coordError) { from, to in
+            do { try fm.moveItem(at: from, to: to) } catch { moveError = error }
+        }
+        if let e = coordError ?? (moveError as NSError?) {
+            Log.error("Couldn't move Ninth/ to Nyx/: \(e.localizedDescription)", category: "vault")
+        } else {
+            Log.notice("Moved the vault's Ninth/ folder to Nyx/", category: "vault")
+        }
+    }
+
     func refreshLocalCount() async {
         let local = VaultIO(root: VaultStore.localRoot)
-        localNoteCount = await local.markdownFiles(in: "").filter { !$0.hasPrefix("Ninth/") }.count
+        localNoteCount = await local.markdownFiles(in: "").filter { !$0.hasPrefix("Nyx/") }.count
     }
 
     /// Link the folder Nines picked in the Files picker.
@@ -91,7 +110,7 @@ final class VaultStore {
             Log.notice("Linked vault \(url.lastPathComponent)\(sub == nil ? "" : " (inside \(picked.lastPathComponent))")", category: "vault")
             await prepare()
         } catch {
-            if scoped { url.stopAccessingSecurityScopedResource() }
+            if scoped { picked.stopAccessingSecurityScopedResource() }
             lastError = "Couldn't remember that folder: \(error.localizedDescription)"
             Log.error("Vault link failed: \(error.localizedDescription)", category: "vault")
         }
@@ -114,7 +133,7 @@ final class VaultStore {
         let local = VaultIO(root: VaultStore.localRoot)
         let target = io
         var copied = 0
-        for path in await local.markdownFiles(in: "") where !path.hasPrefix("Ninth/Brain/") && path != "Ninth/Inbox.md" {
+        for path in await local.markdownFiles(in: "") where !path.hasPrefix("Nyx/Brain/") && path != "Nyx/Inbox.md" {
             guard !(await target.exists(path)) else { continue }
             do {
                 let text = try await local.readText(path)

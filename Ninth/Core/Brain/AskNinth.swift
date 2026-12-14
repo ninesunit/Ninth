@@ -79,7 +79,7 @@ final class AskNinth {
                         self.messages[index].text += t
                     }
                 }
-                Log.info("Ask Ninth answered with \(passages.count) source(s)", category: "brain")
+                Log.info("Ask Nyx answered with \(passages.count) source(s)", category: "brain")
             } catch is CancellationError {
                 self.messages[index].text += " …(stopped)"
             } catch {

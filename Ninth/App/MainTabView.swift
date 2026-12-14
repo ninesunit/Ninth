@@ -8,7 +8,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack { HomeView() }
-                .tabItem { Label("Ninth", systemImage: "sparkles") }
+                .tabItem { Label("Nyx", systemImage: "sparkles") }
                 .tag("home")
             ForEach(container.modules.tabs) { mod in
                 NavigationStack { mod.destination }

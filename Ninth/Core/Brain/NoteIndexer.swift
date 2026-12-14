@@ -15,7 +15,7 @@ actor NoteIndexer {
     func sync(io: VaultIO) async -> Report {
         var report = Report()
         let paths = await io.markdownFiles(in: "")
-            .filter { !$0.hasPrefix("Ninth/System/") && !$0.hasPrefix(".") }
+            .filter { !$0.hasPrefix("Nyx/System/") && !$0.hasPrefix(".") }
         report.scanned = paths.count
 
         let known: [String: Double] = (try? await db.reader.read { db in

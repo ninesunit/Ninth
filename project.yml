@@ -42,7 +42,7 @@ targets:
     info:
       path: Ninth/Info.plist
       properties:
-        CFBundleDisplayName: Ninth
+        CFBundleDisplayName: Nyx
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NinthBuildSHA: "$(NINTH_BUILD_SHA)"
@@ -56,20 +56,20 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: "Ninth reads workouts, steps and sleep so your creature can grow when you move. Nothing leaves your phone."
-        NSHealthUpdateUsageDescription: "Ninth saves your gym sessions and runs (with routes) to Apple Health."
-        NSCalendarsFullAccessUsageDescription: "Ninth reads your calendar to know your classes and what's coming up."
-        NSRemindersFullAccessUsageDescription: "Ninth can turn captured tasks into Reminders."
-        NSSpeechRecognitionUsageDescription: "Ninth transcribes your voice notes on-device."
-        NSMicrophoneUsageDescription: "Ninth records voice notes when you hold the capture button."
-        NSCameraUsageDescription: "Ninth reads timetables and deadlines from photos."
-        NSPhotoLibraryUsageDescription: "Ninth reads timetables and deadlines from screenshots."
-        NSLocationWhenInUseUsageDescription: "Ninth uses your location to track runs, find food near you, and remind you when you arrive somewhere."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "Ninth keeps tracking your run while the screen is locked, and can log places you eat at automatically."
+        NSHealthShareUsageDescription: "Nyx reads workouts, steps and sleep so you level up when you move. Nothing leaves your phone."
+        NSHealthUpdateUsageDescription: "Nyx saves your gym sessions and runs (with routes) to Apple Health."
+        NSCalendarsFullAccessUsageDescription: "Nyx reads your calendar to know your classes and what's coming up."
+        NSRemindersFullAccessUsageDescription: "Nyx can turn captured tasks into Reminders."
+        NSSpeechRecognitionUsageDescription: "Nyx transcribes your voice notes on-device."
+        NSMicrophoneUsageDescription: "Nyx records voice notes when you hold the capture button."
+        NSCameraUsageDescription: "Nyx reads timetables and deadlines from photos."
+        NSPhotoLibraryUsageDescription: "Nyx reads timetables and deadlines from screenshots."
+        NSLocationWhenInUseUsageDescription: "Nyx uses your location to track runs, find food near you, and remind you when you arrive somewhere."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Nyx keeps tracking your run while the screen is locked, and can log places you eat at automatically."
         UIBackgroundModes:
           - location
           - audio
-        NSFaceIDUsageDescription: "Ninth can lock private sections with Face ID."
+        NSFaceIDUsageDescription: "Nyx can lock private sections with Face ID."
     entitlements:
       path: Ninth/Entitlements/Ninth.entitlements
       properties:
@@ -111,7 +111,7 @@ targets:
     info:
       path: NinthWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Ninth
+        CFBundleDisplayName: Nyx
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:

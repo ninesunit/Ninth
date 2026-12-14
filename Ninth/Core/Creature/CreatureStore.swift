@@ -36,12 +36,12 @@ final class CreatureStore {
         self.catalog = catalog
         self.state = Self.loadState(from: fileURL)
         self.lastCaptureAt = UserDefaults.standard.object(forKey: "creature.lastCapture") as? Date
-        if let data = UserDefaults.standard.data(forKey: "hero.look"), let l = try? JSONDecoder().decode(HeroLook.self, from: data) {
+        if let data = UserDefaults.standard.data(forKey: "nyx.look"), let l = try? JSONDecoder().decode(HeroLook.self, from: data) {
             self.look = l
         } else {
             self.look = HeroLook()
         }
-        self.heroCreated = UserDefaults.standard.bool(forKey: "hero.created")
+        self.heroCreated = UserDefaults.standard.bool(forKey: "nyx.created")
     }
 
     /// True once the hero exists (old creature saves keep their XP and get a hero on next launch).
@@ -69,7 +69,7 @@ final class CreatureStore {
         }
         self.look = look
         heroCreated = true
-        UserDefaults.standard.set(true, forKey: "hero.created")
+        UserDefaults.standard.set(true, forKey: "nyx.created")
         Log.notice("Hero created", category: "creature")
         save()
     }
@@ -84,7 +84,7 @@ final class CreatureStore {
 
     private func saveLook() {
         // Drop gear that isn't unlocked (e.g. after a restore) — never crashes, just hides it.
-        if let data = try? JSONEncoder().encode(look) { UserDefaults.standard.set(data, forKey: "hero.look") }
+        if let data = try? JSONEncoder().encode(look) { UserDefaults.standard.set(data, forKey: "nyx.look") }
         SharedStore.defaults?.set(look.code, forKey: SharedStore.Key.creatureSprite)
     }
 
@@ -128,7 +128,7 @@ final class CreatureStore {
     }
 
     var displayName: String {
-        state?.nickname?.isEmpty == false ? state!.nickname! : (currentStage?.name ?? "Ninth")
+        state?.nickname?.isEmpty == false ? state!.nickname! : (currentStage?.name ?? "Nyx")
     }
 
     var progressToNext: Double? { state.flatMap { CreatureRules.progressToNextStage($0, catalog: catalog) } }
@@ -233,10 +233,10 @@ final class CreatureStore {
 
             \(skills)
 
-            Written by Ninth — edits here are overwritten. The real state lives in the app.
+            Written by Nyx — edits here are overwritten. The real state lives in the app.
 
             """
-            try? await vault.io.writeText(note.serialized(), to: "Ninth/Creature/state.md")
+            try? await vault.io.writeText(note.serialized(), to: "Nyx/Creature/state.md")
             return
         }
         guard let stage = currentStage, let line else { return }
@@ -253,11 +253,11 @@ final class CreatureStore {
 
         \(stage.name), stage \(state.stage) of the \(line.theme) line. \(stage.dex)
 
-        Written by Ninth — edits here are overwritten. The real state lives in the app.
+        Written by Nyx — edits here are overwritten. The real state lives in the app.
 
         """
         do {
-            try await vault.io.writeText(note.serialized(), to: "Ninth/Creature/state.md")
+            try await vault.io.writeText(note.serialized(), to: "Nyx/Creature/state.md")
         } catch {
             Log.warning("Couldn't write creature snapshot: \(error.localizedDescription)", category: "creature")
         }
@@ -265,11 +265,11 @@ final class CreatureStore {
 
     private func appendLevelLog(_ level: Int) async {
         let line = "- \(NoteDate.format(Date(), includeTime: true)): reached **level \(level)** (\(HeroMath.title(forLevel: level)))\n"
-        try? await vault.io.append(line, to: "Ninth/Creature/Level log.md", header: "# Level log\n\n")
+        try? await vault.io.append(line, to: "Nyx/Creature/Level log.md", header: "# Level log\n\n")
     }
 
     private func appendEvolutionLog(_ e: CreatureState.Evolution) async {
         let line = "- \(NoteDate.format(e.date, includeTime: true)): \(e.from) evolved into **\(e.to)**\n"
-        try? await vault.io.append(line, to: "Ninth/Creature/Evolution log.md", header: "# Evolution log\n\n")
+        try? await vault.io.append(line, to: "Nyx/Creature/Evolution log.md", header: "# Evolution log\n\n")
     }
 }

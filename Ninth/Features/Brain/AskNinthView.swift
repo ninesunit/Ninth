@@ -42,7 +42,7 @@ struct AskNinthView: View {
                 }
             }
             HStack(spacing: 8) {
-                TextField("Ask Ninth…", text: $text, axis: .vertical)
+                TextField("Ask Nyx…", text: $text, axis: .vertical)
                     .lineLimit(1...4)
                     .focused($focused)
                     .padding(10)
@@ -61,7 +61,7 @@ struct AskNinthView: View {
             .background(.bar)
         }
         .background(Theme.background)
-        .navigationTitle("Ask Ninth")
+        .navigationTitle("Ask Nyx")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !ask.messages.isEmpty {
@@ -73,7 +73,7 @@ struct AskNinthView: View {
     private func send(_ q: String) {
         container.ask.ask(q)
         text = ""
-        container.creature.award([.bond: 1], reason: "asked Ninth")
+        container.creature.award([.bond: 1], reason: "asked Nyx")
     }
 }
 

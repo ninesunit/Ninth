@@ -82,7 +82,7 @@ struct EatFinderSection: View {
             }
             if let p = pick {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ninth says: \(p.name)").font(.headline)
+                    Text("Nyx says: \(p.name)").font(.headline)
                     Text(pickReason(p)).font(.subheadline).foregroundStyle(.secondary)
                     HStack {
                         Button("Directions") { openMaps(p) }
@@ -226,7 +226,7 @@ struct EatSetupView: View {
             } header: {
                 Text("Automatic")
             } footer: {
-                Text("When you stay 15+ minutes at a restaurant or cafe, Ninth logs the visit (and saves the spot) by itself. Uses iOS visit detection — light on battery. Nothing leaves your phone.")
+                Text("When you stay 15+ minutes at a restaurant or cafe, Nyx logs the visit (and saves the spot) by itself. Uses iOS visit detection — light on battery. Nothing leaves your phone.")
             }
             Section {
                 SecureField(eat.hasGoogleKey ? "Key saved — paste to replace" : "Paste Google Places API key", text: $key)
@@ -240,7 +240,7 @@ struct EatSetupView: View {
             } header: {
                 Text("Google (optional — most reviews + prices)")
             } footer: {
-                Text("Without a key Ninth uses Apple Maps + OpenStreetMap (free, good for niche spots). With a key it also asks Google Places for ratings, price levels and opening hours. The key is stored only in your iPhone's Keychain — never in the vault or the app's code. Google's free monthly credit easily covers personal use; set a budget cap in Google Cloud to be safe.")
+                Text("Without a key Nyx uses Apple Maps + OpenStreetMap (free, good for niche spots). With a key it also asks Google Places for ratings, price levels and opening hours. The key is stored only in your iPhone's Keychain — never in the vault or the app's code. Google's free monthly credit easily covers personal use; set a budget cap in Google Cloud to be safe.")
             }
             Section {
                 Text("Searching sends your approximate location (to about 100 m) to Apple Maps, OpenStreetMap's Overpass server and, if you added a key, Google. Nothing else about you is sent.")

@@ -56,7 +56,7 @@ struct LivingCreatureView: View {
         .task(id: mood) { await idleLoop() }
         .onChange(of: externalLine) { _, line in if let line { say(line) } }
         .accessibilityElement()
-        .accessibilityLabel("Your hero. \(mood.line)")
+        .accessibilityLabel(lineID == "nyx" ? "Nyx" : "Your hero. \(mood.line)")
         .accessibilityHint("Tap to poke it, press and hold to pet it.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Pet") { petted() }
@@ -184,7 +184,7 @@ struct LivingCreatureView: View {
         guard !reduceMotion else { return }
         // Say hi once when it appears.
         try? await Task.sleep(for: .seconds(1.2))
-        if bubble == nil { say(CreatureQuips.greeting(mood: mood)) }
+        if bubble == nil { say(CreatureQuips.greeting(mood: mood, lineID: lineID)) }
         while !Task.isCancelled {
             let wait: Double = switch mood {
             case .hyped: .random(in: 1.2...2.5)
@@ -344,7 +344,8 @@ struct Triangle: Shape {
 // MARK: - Lines
 
 enum CreatureQuips {
-    static func greeting(mood: CreatureMood) -> String {
+    static func greeting(mood: CreatureMood, lineID: String = "") -> String {
+        if lineID == "nyx" { return mood == .sleepy ? NyxLines.sleepy.randomElement()! : NyxLines.greetings.randomElement()! }
         switch mood {
         case .sleepy: "…five more minutes."
         case .lazy: "Oh. You're back. I was resting. For days."
@@ -355,6 +356,11 @@ enum CreatureQuips {
     }
 
     static func tap(lineID: String, mood: CreatureMood, count: Int) -> String {
+        if lineID == "nyx" {
+            if mood == .sleepy { return NyxLines.sleepy.randomElement()! }
+            if mood == .hyped { return NyxLines.cheer.randomElement()! }
+            return NyxLines.taps.randomElement()!
+        }
         if count % 7 == 0 { return "Okay okay, I'm awake!! 😤" }
         if mood == .sleepy { return ["Zzz… huh?", "It's so late lah…", "Mm. Bed."].randomElement()! }
         let byLine: [String] = switch lineID {
@@ -367,10 +373,12 @@ enum CreatureQuips {
     }
 
     static func pet(lineID: String) -> String {
+        if lineID == "nyx" { return ["Haha you're always one step ahead of me.", "I'm glowing like a neon disco ball.", "❤️", "+1 Spirit, nice."].randomElement()! }
         ["❤️", "Hehe, that tickles.", "Best human.", "+1 Spirit, nice."].randomElement()!
     }
 
     static func idle(lineID: String, mood: CreatureMood) -> String {
+        if lineID == "nyx" { return mood == .sleepy ? NyxLines.sleepy.randomElement()! : NyxLines.idle.randomElement()! }
         switch mood {
         case .lazy: ["*dramatic sigh*", "We should move. Eventually.", "So… a walk?"].randomElement()!
         case .studying: ["That deadline isn't gonna do itself.", "One small chunk now?"].randomElement()!

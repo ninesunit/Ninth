@@ -38,7 +38,7 @@ final class CalendarService {
     }
 
     init() {
-        bridgeCalendarName = UserDefaults.standard.string(forKey: "calendar.bridgeName") ?? "Ninth"
+        bridgeCalendarName = UserDefaults.standard.string(forKey: "calendar.bridgeName") ?? "Nyx"
         authorized = Self.hasReadAccess
     }
 
@@ -51,8 +51,8 @@ final class CalendarService {
     var statusText: String {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess, .authorized: "Connected"
-        case .writeOnly: "Write-only — Ninth needs full access"
-        case .denied, .restricted: "Denied — enable in Settings › Ninth › Calendars"
+        case .writeOnly: "Write-only — Nyx needs full access"
+        case .denied, .restricted: "Denied — enable in Settings › Nyx › Calendars"
         case .notDetermined: "Not connected"
         @unknown default: "Unknown"
         }
@@ -82,7 +82,7 @@ final class CalendarService {
             do {
                 let granted = try await store.requestFullAccessToEvents()
                 authorized = granted
-                connectMessage = granted ? nil : "No worries — you can turn it on later in Settings › Ninth › Calendars."
+                connectMessage = granted ? nil : "No worries — you can turn it on later in Settings › Nyx › Calendars."
                 Log.notice("Calendar access granted: \(granted)", category: "calendar")
             } catch {
                 connectMessage = "iOS refused the request: \(error.localizedDescription)"

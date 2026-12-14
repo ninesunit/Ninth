@@ -60,7 +60,7 @@ final class AddonLibrary {
 
     /// Installed version of a library add-on, if any.
     func installedVersion(_ id: String) -> String? {
-        store.addons.first { $0.folder == "Ninth/Addons/\(id)" }?.manifest.version
+        store.addons.first { $0.folder == "Nyx/Addons/\(id)" }?.manifest.version
     }
 
     func fetchIndex() async {
@@ -92,7 +92,7 @@ final class AddonLibrary {
             files.append((f, result.0))
         }
         do {
-            for (f, data) in files { try await vault.io.writeData(data, to: "Ninth/Addons/\(e.id)/\(f)") }
+            for (f, data) in files { try await vault.io.writeData(data, to: "Nyx/Addons/\(e.id)/\(f)") }
             var fromLibrary = Set(UserDefaults.standard.stringArray(forKey: "addon.fromLibrary") ?? [])
             fromLibrary.insert(e.id)
             UserDefaults.standard.set(Array(fromLibrary), forKey: "addon.fromLibrary")

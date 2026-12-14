@@ -54,7 +54,7 @@ struct FoodView: View {
                 Stepper("Budget up to \(String(repeating: "$", count: filters.maxPrice))", value: $filters.maxPrice, in: 1...4)
                 Stepper("Not been in \(filters.notWithinDays) days", value: $filters.notWithinDays, in: 0...60, step: 7)
                 HStack(spacing: 8) {
-                    Button(picking ? "Thinking…" : "Ninth, pick!") {
+                    Button(picking ? "Thinking…" : "Nyx, pick!") {
                         Task { picking = true; pick = await life.pick(filters, mood: mood); picking = false }
                     }
                     .buttonStyle(PixelButtonStyle(fill: Theme.orange, foreground: Theme.black))
@@ -76,7 +76,7 @@ struct FoodView: View {
                     .padding(.top, 4)
                 }
                 if life.places.isEmpty {
-                    Text("Tap the bookmark on any spot above — or just visit places; Ninth saves them by itself.").font(.caption).foregroundStyle(.secondary)
+                    Text("Tap the bookmark on any spot above — or just visit places; Nyx saves them by itself.").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .card(tint: Theme.orange)

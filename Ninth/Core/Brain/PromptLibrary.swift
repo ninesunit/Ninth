@@ -4,7 +4,7 @@ import Foundation
 /// with the same name into the vault's Ninth/Brain/Prompts/ (CLAUDE.md §10).
 enum PromptLibrary {
     static func load(_ name: String, vault: VaultIO?) async -> String {
-        if let vault, let custom = try? await vault.readText("Ninth/Brain/Prompts/\(name).md"),
+        if let vault, let custom = try? await vault.readText("Nyx/Brain/Prompts/\(name).md"),
            !custom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return custom
         }
@@ -20,8 +20,8 @@ enum PromptLibrary {
     /// Personality + About Me from the vault, trimmed to keep small-model prompts tight.
     static func profile(vault: VaultIO) async -> String {
         var parts: [String] = []
-        if let p = try? await vault.readText("Ninth/Brain/Personality.md") { parts.append(NoteIndexer.plainText(p)) }
-        if let a = try? await vault.readText("Ninth/Brain/About Me.md") { parts.append(NoteIndexer.plainText(a)) }
+        if let p = try? await vault.readText("Nyx/Brain/Personality.md") { parts.append(NoteIndexer.plainText(p)) }
+        if let a = try? await vault.readText("Nyx/Brain/About Me.md") { parts.append(NoteIndexer.plainText(a)) }
         return String(parts.joined(separator: "\n").prefix(900))
     }
 }

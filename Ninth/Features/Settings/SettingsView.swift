@@ -7,7 +7,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Section("Ninth") {
+            Section("Nyx") {
                 NavigationLink { VaultSettingsView() } label: {
                     LabeledContent("Vault", value: container.vault.displayName)
                 }
@@ -33,7 +33,7 @@ struct SettingsView: View {
                     DatePicker("Time", selection: timeBinding(get: { container.nightBriefingMinutes }, set: { container.nightBriefingMinutes = $0 }),
                                displayedComponents: .hourAndMinute)
                 }
-                Text("Ninth writes these itself from your calendar, deadlines and day.").font(.caption).foregroundStyle(.secondary)
+                Text("Nyx writes these itself from your calendar, deadlines and day.").font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Sound") {

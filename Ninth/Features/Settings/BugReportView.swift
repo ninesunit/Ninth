@@ -17,7 +17,7 @@ struct BugReportView: View {
                 TextField("e.g. app closed when I tapped Load", text: $whatHappened, axis: .vertical)
                     .lineLimit(2...6)
             }
-            Section("Which part of Ninth?") {
+            Section("Which part of Nyx?") {
                 TextField("e.g. AI Lab", text: $feature)
             }
             Section("Steps (optional)") {
@@ -39,7 +39,7 @@ struct BugReportView: View {
                     Label("Copied! Paste it into Claude Code.", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                     if let savedFile {
-                        Text("Also saved: Files › On My iPhone › Ninth › Logs › \(savedFile.lastPathComponent)")
+                        Text("Also saved: Files › On My iPhone › Nyx › Logs › \(savedFile.lastPathComponent)")
                             .font(.footnote)
                     }
                     ShareLink(item: generated) { Label("Share…", systemImage: "square.and.arrow.up") }

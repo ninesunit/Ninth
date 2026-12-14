@@ -86,7 +86,7 @@ final class ItemIndex {
 
     /// Unticked `- [ ]` lines in Ninth/Inbox.md.
     static func loadInbox(io: VaultIO) async -> [InboxEntry] {
-        guard let text = try? await io.readText("Ninth/Inbox.md") else { return [] }
+        guard let text = try? await io.readText("Nyx/Inbox.md") else { return [] }
         return parseInbox(text)
     }
 
@@ -101,12 +101,12 @@ final class ItemIndex {
     /// Ticks an inbox line (`- [ ]` → `- [x]`), touching nothing else in the file.
     func tickInbox(_ entry: InboxEntry, vault: VaultStore) async {
         let io = vault.io
-        guard var lines = try? await io.readText("Ninth/Inbox.md").components(separatedBy: "\n"),
+        guard var lines = try? await io.readText("Nyx/Inbox.md").components(separatedBy: "\n"),
               entry.lineNumber < lines.count, lines[entry.lineNumber].contains("- [ ] ") else { return }
         if let r = lines[entry.lineNumber].range(of: "- [ ] ") {
             lines[entry.lineNumber].replaceSubrange(r, with: "- [x] ")
         }
-        try? await io.writeText(lines.joined(separator: "\n"), to: "Ninth/Inbox.md")
+        try? await io.writeText(lines.joined(separator: "\n"), to: "Nyx/Inbox.md")
         inbox = await Self.loadInbox(io: io)
     }
 
