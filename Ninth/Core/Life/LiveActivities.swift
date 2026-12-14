@@ -18,8 +18,13 @@ enum LiveActivities {
     }
 
     static func end(kind: NinthActivityAttributes.Kind) {
+        Task.detached { await endAll(kind) }
+    }
+
+    /// Runs off the main actor so the (non-Sendable) Activity values never cross actors.
+    nonisolated static func endAll(_ kind: NinthActivityAttributes.Kind) async {
         for activity in Activity<NinthActivityAttributes>.activities where activity.attributes.kind == kind {
-            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
     }
 
