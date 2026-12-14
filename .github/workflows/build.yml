@@ -97,7 +97,10 @@ jobs:
         id: version
         run: |
           SHORT_SHA="$(git rev-parse --short=7 HEAD)"
-          MARKETING="$(grep -E '^\s+MARKETING_VERSION:' project.yml | head -1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          BASE="$(grep -E '^\s+MARKETING_VERSION:' project.yml | head -1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          # Every build gets a unique, increasing version (major.minor.run) so FlareStore /
+          # AltStore-style sources can tell there's an update.
+          MARKETING="$(echo "$BASE" | cut -d. -f1-2).${GITHUB_RUN_NUMBER}"
           echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
           echo "marketing=$MARKETING" >> "$GITHUB_OUTPUT"
           echo "build_number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
@@ -177,6 +180,7 @@ jobs:
             -archivePath build/Ninth.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ steps.version.outputs.build_number }} \
+            MARKETING_VERSION=${{ steps.version.outputs.marketing }} \
             NINTH_BUILD_SHA=${{ steps.version.outputs.short_sha }} \
             | tee build/archive.log | grep -E "error:|\*\* ARCHIVE" || true
           grep -q "\*\* ARCHIVE SUCCEEDED \*\*" build/archive.log
@@ -214,7 +218,7 @@ jobs:
     permissions:
       contents: write
     env:
-      TAG: v${{ needs.build.outputs.marketing }}-beta.${{ needs.build.outputs.build_number }}
+      TAG: v${{ needs.build.outputs.marketing }}-beta
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -250,7 +254,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: Ninth ${{ needs.build.outputs.marketing }} beta ${{ needs.build.outputs.build_number }} (${{ needs.build.outputs.short_sha }})
+          name: Ninth ${{ needs.build.outputs.marketing }} (${{ needs.build.outputs.short_sha }})
           body_path: notes.md
           files: |
             dist/*.ipa
@@ -258,10 +262,62 @@ jobs:
           prerelease: true
           make_latest: false
 
+      # FlareStore / AltStore-style source: one JSON at a permanent URL
+      # https://github.com/ninesunit/Ninth/releases/download/source/apps.json
+      - name: Update FlareStore source
+        run: |
+          IPA="${{ needs.build.outputs.ipa_name }}"
+          SIZE=$(stat -c %s "dist/$IPA")
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${IPA}"
+          ICON="https://github.com/${GITHUB_REPOSITORY}/releases/download/source/icon.png"
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          NOTES=$(git log -1 --format='%s' | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().strip()))')
+          cat > apps.json <<JSON
+          {
+            "name": "Ninth",
+            "identifier": "com.ninesunit.ninth.source",
+            "subtitle": "Nines' second self",
+            "iconURL": "${ICON}",
+            "website": "https://github.com/${GITHUB_REPOSITORY}",
+            "tintColor": "#8F6BFA",
+            "apps": [{
+              "name": "Ninth",
+              "bundleIdentifier": "com.ninesunit.ninth",
+              "developerName": "Nines",
+              "subtitle": "Second brain, uni, gym and life — on-device",
+              "localizedDescription": "Ninth: your second self. Local AI, Obsidian vault, uni, gym, runs and life RPG.",
+              "iconURL": "${ICON}",
+              "tintColor": "#8F6BFA",
+              "category": "lifestyle",
+              "version": "${{ needs.build.outputs.marketing }}",
+              "versionDate": "${DATE}",
+              "versionDescription": ${NOTES},
+              "downloadURL": "${URL}",
+              "size": ${SIZE},
+              "versions": [{
+                "version": "${{ needs.build.outputs.marketing }}",
+                "buildVersion": "${{ needs.build.outputs.build_number }}",
+                "date": "${DATE}",
+                "localizedDescription": ${NOTES},
+                "downloadURL": "${URL}",
+                "size": ${SIZE},
+                "minOSVersion": "17.0"
+              }],
+              "appPermissions": { "entitlements": [], "privacy": {} }
+            }],
+            "news": []
+          }
+          JSON
+          python3 -m json.tool apps.json > /dev/null
+          gh release view source >/dev/null 2>&1 || gh release create source --prerelease --title "Ninth update source (add this to FlareStore)" \
+            --notes "Add this URL as a source in FlareStore to get every Ninth update automatically: https://github.com/${GITHUB_REPOSITORY}/releases/download/source/apps.json"
+          cp Ninth/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png icon.png
+          gh release upload source apps.json icon.png --clobber
+
       - name: Keep only the 5 newest test releases
         run: |
           gh release list --limit 100 --json tagName,isPrerelease,createdAt \
-            --jq '[.[] | select(.isPrerelease and (.tagName | test("-beta\\.")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-beta")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
           | while read -r tag; do
               echo "Deleting old test release $tag"
               gh release delete "$tag" --yes --cleanup-tag

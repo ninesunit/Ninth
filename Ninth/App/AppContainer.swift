@@ -26,6 +26,8 @@ final class AppContainer {
     let focus: FocusService
     let riffs: RiffRecorder
     let places: PlacesReminders
+    let persistence: PersistenceService
+    let updates = UpdateService()
 
     /// One container for the app and its intents (Siri/Shortcuts run in the app process).
     static let shared = AppContainer()
@@ -68,6 +70,7 @@ final class AppContainer {
         self.riffs = RiffRecorder(vault: vault, creature: creature)
         let places = PlacesReminders()
         self.places = places
+        self.persistence = PersistenceService(db: db, vault: vault)
 
         // Captures feed the other modules.
         capture.onSaved = { draft, _ in
@@ -95,6 +98,13 @@ final class AppContainer {
         isRefreshing = true
         defer { isRefreshing = false; lastRefresh = Date() }
         await vault.prepare()
+        if vault.isLinked {
+            models.vaultModelsDir = await vault.io.url(PersistenceService.modelsFolder)
+            if persistence.isFreshInstall { await persistence.restoreIfNeeded() }
+            await models.moveModelsToVault()
+        } else {
+            models.vaultModelsDir = nil
+        }
         await calendar.refresh(vault: vault, importBridge: flags.isOn(.calendarBridge))
         await index.refresh(vault: vault)
         _ = await indexer.sync(io: vault.io)
@@ -111,6 +121,14 @@ final class AppContainer {
         _ = await journal.writeWeeklyReviewIfDue()
         await scheduleBriefing()
         updateNextClassActivity()
+        if !index.items.isEmpty { persistence.markHasLocalData() }
+        if flags.isOn(.updateCheck) { await updates.check() }
+    }
+
+    /// App going to the background: back up to the vault, schedule tomorrow's briefing.
+    func didEnterBackground() async {
+        await scheduleBriefing()
+        await persistence.backupIfDue()
     }
 
     func scheduleBriefing() async {

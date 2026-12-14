@@ -7,12 +7,14 @@ struct VaultSettingsView: View {
     @State private var picking = false
     @State private var copyResult: Int?
     @State private var confirmUnlink = false
+    @State private var pickError: String?
+    @State private var hasBackup = false
 
     var body: some View {
         List {
             Section {
                 LabeledContent("Vault", value: container.vault.displayName)
-                if let error = container.vault.lastError {
+                if let error = container.vault.lastError ?? pickError {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
             } footer: {
@@ -30,6 +32,16 @@ struct VaultSettingsView: View {
                         }
                     }
                     if let copyResult { Text("Copied \(copyResult) note(s). Anything already there was left alone.").font(.footnote) }
+                    if hasBackup {
+                        Button("Restore from vault backup") {
+                            Task { await container.persistence.restoreIfNeeded(force: true); await container.refresh(force: true) }
+                        }
+                    }
+                    if let msg = container.persistence.lastRestore { Text(msg).font(.footnote) }
+                    if let last = container.persistence.lastBackup {
+                        Text("Last backup: \(last.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button("Back up now") { Task { await container.persistence.backupIfDue(force: true); hasBackup = true } }
                     Button("Unlink", role: .destructive) { confirmUnlink = true }
                 }
             }
@@ -37,18 +49,30 @@ struct VaultSettingsView: View {
             Section("How to link") {
                 Text("""
                 1. Tap **Link my Obsidian vault…**
-                2. Go to **iCloud Drive › Obsidian** (or wherever your vault is).
-                3. Open your vault folder, then tap **Open**.
+                2. Go to **iCloud Drive › Obsidian**.
+                3. Tap your vault folder once so you're **inside** it, then tap **Open** (top right).
                 Ninth adds its folders (Ninth/, Tasks/, Uni/…) only where they're missing.
                 """)
                 .font(.footnote)
             }
         }
         .navigationTitle("Vault")
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
-            if case .success(let url) = result {
-                Task { await container.vault.link(url); await container.refresh() }
+        .task { hasBackup = await container.persistence.backupExists() }
+        .sheet(isPresented: $picking) {
+            FolderPicker { result in
+                picking = false
+                switch result {
+                case .success(let url):
+                    Task {
+                        await container.vault.link(url)
+                        await container.refresh(force: true)
+                        if container.vault.isLinked { await container.persistence.restoreIfNeeded() }
+                    }
+                case .failure(let error):
+                    pickError = error.localizedDescription
+                }
             }
+            .ignoresSafeArea()
         }
         .confirmationDialog("Unlink the vault?", isPresented: $confirmUnlink, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { container.vault.unlink(); Task { await container.refresh() } }

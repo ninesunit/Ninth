@@ -76,7 +76,7 @@ struct RootView: View {
             if phase == .active { Task { await container.refresh() } }
             if phase == .background {
                 if container.flags.isOn(.appLock) { locked = true }
-                Task { await container.scheduleBriefing() }
+                Task { await container.didEnterBackground() }
             }
         }
     }

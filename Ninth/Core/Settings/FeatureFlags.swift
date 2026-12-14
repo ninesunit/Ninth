@@ -18,6 +18,8 @@ final class FeatureFlags {
         case faceIDPrivate = "flag.faceIDPrivate"
         case appLock = "flag.appLock"
         case weather = "flag.weather"
+        case updateCheck = "flag.updateCheck"
+        case sounds = "flag.sounds"
 
         var id: String { rawValue }
 
@@ -34,6 +36,8 @@ final class FeatureFlags {
             case .faceIDPrivate: "Face ID for weight, journal and money"
             case .appLock: "Face ID to open Ninth"
             case .weather: "Weather for jog windows (Open-Meteo)"
+            case .updateCheck: "Check GitHub for app updates"
+            case .sounds: "Sound effects"
             }
         }
 
