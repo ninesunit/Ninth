@@ -64,9 +64,10 @@ struct RootView: View {
             EvolutionView(evolution: item.evolution)
         }
         .task {
-            locked = container.flags.isOn(.appLock)
+            locked = container.flags.isOn(.appLock) && !DemoData.isEnabled
+            await DemoData.seed(container)
             await container.refresh(force: true)
-            if container.flags.isOn(.autoProbeOnNewBuild) && container.probe.isNewBuild {
+            if container.flags.isOn(.autoProbeOnNewBuild) && container.probe.isNewBuild && !DemoData.isEnabled {
                 await container.probe.run(modelManager: container.models)
                 showProbe = true
             }

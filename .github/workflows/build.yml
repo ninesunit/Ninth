@@ -127,6 +127,43 @@ jobs:
             | tee build/test.log | grep -E "error:|warning: .*Ninth/|Test Case .* (passed|failed)|Executed|\*\* TEST" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" build/test.log
 
+      - name: UI screenshots (simulator, demo data)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          ios=[(k,v) for k,v in d.items() if "iOS" in k]
+          ios.sort(key=lambda kv: [int(x) for x in kv[0].split("iOS-")[-1].split("-")], reverse=True)
+          for k,v in ios:
+              for dev in v:
+                  if dev["name"].startswith("iPhone") and "Pro" not in dev["name"] and "Plus" not in dev["name"] and "Max" not in dev["name"]:
+                      print(dev["udid"]); sys.exit(0)
+          ')"
+          mkdir -p build/screenshots
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl ui "$UDID" appearance dark || true
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/build/screenshots" xcodebuild test \
+            -project Ninth.xcodeproj -scheme NinthScreenshots \
+            -destination "id=$UDID" \
+            -derivedDataPath build/test \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build/screenshots.log | grep -E "error:|Test Case|\*\* TEST" || true
+          ls -la build/screenshots
+          (cd build/screenshots && zip -q ../screenshots.zip *.png) || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screenshots.zip
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Build unsigned archive (device)
         run: |
           set -o pipefail
@@ -187,6 +224,13 @@ jobs:
           name: Ninth-ipa
           path: dist
 
+      - name: Screenshots (if any)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: dist
+
       - name: Release notes
         run: |
           {
@@ -208,7 +252,9 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Ninth ${{ needs.build.outputs.marketing }} beta ${{ needs.build.outputs.build_number }} (${{ needs.build.outputs.short_sha }})
           body_path: notes.md
-          files: dist/*.ipa
+          files: |
+            dist/*.ipa
+            dist/screenshots.zip
           prerelease: true
           make_latest: false
 
