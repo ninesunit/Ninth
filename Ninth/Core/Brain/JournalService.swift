@@ -76,7 +76,7 @@ final class JournalService {
         }
     }
 
-    static func factsText(_ f: DayFacts) -> String {
+    nonisolated static func factsText(_ f: DayFacts) -> String {
         var lines = ["Date: \(f.day)"]
         if !f.captures.isEmpty { lines.append("Captured: " + f.captures.prefix(10).joined(separator: "; ")) }
         if !f.done.isEmpty { lines.append("Finished: " + f.done.joined(separator: "; ")) }
@@ -89,7 +89,7 @@ final class JournalService {
         return lines.joined(separator: "\n")
     }
 
-    static func templateRecap(_ f: DayFacts) -> String {
+    nonisolated static func templateRecap(_ f: DayFacts) -> String {
         var parts: [String] = []
         if f.captures.isEmpty && f.done.isEmpty && f.workouts.isEmpty {
             parts.append("Quiet day. That's allowed.")
@@ -124,7 +124,7 @@ final class JournalService {
         return text
     }
 
-    static func weeklyReview(name: String, days: [DayFacts]) -> String {
+    nonisolated static func weeklyReview(name: String, days: [DayFacts]) -> String {
         let done = days.flatMap(\.done)
         let workouts = days.flatMap(\.workouts)
         let xp = days.reduce(0) { $0 + $1.xp }
@@ -143,7 +143,7 @@ final class JournalService {
         return out
     }
 
-    static let questions = [
+    nonisolated static let questions = [
         "What's one thing you want future-you to thank you for by next Sunday?",
         "Which deadline would feel amazing to finish early?",
         "When's your jog this week? Pick a day now.",

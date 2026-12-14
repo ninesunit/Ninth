@@ -90,7 +90,7 @@ final class AskNinth {
 
     // MARK: Pure (tested)
 
-    static func buildMessages(system: String, profile: String, today: String,
+    nonisolated static func buildMessages(system: String, profile: String, today: String,
                               passages: [(path: String, title: String, text: String)],
                               history: [Message], question: String) -> [ChatMessage] {
         var sys = system.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -112,7 +112,7 @@ final class AskNinth {
         return out
     }
 
-    static func offlineAnswer(question: String, passages: [(path: String, title: String, text: String)], hasModel: Bool) -> String {
+    nonisolated static func offlineAnswer(question: String, passages: [(path: String, title: String, text: String)], hasModel: Bool) -> String {
         var s = hasModel
             ? "My brain's switched off right now (AI is turned off or couldn't load), but here's what I found:"
             : "I can't think properly until you download my brain in AI Lab (Settings › AI Lab), but here's what I found in your notes:"
