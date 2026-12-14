@@ -65,3 +65,61 @@ Tick each, screenshot anything ❌ or weird.
 - tokens/sec + RAM numbers from the AI Lab.
 - Which IPA installed (normal or `-nowidgets`).
 - A bug report if anything failed.
+
+---
+
+## Phase 1a checklist (version 0.2.0)
+
+### 1. Starter
+1. Install the new IPA over the old one (your Phase 0 test results stay).
+2. ✅ The **Pick your partner** screen appears. Tap each card: it highlights.
+3. Pick one, optionally type a nickname, tap **Hatch**. ✅ Home appears with your creature
+   (a coloured pixel placeholder until the real art lands) and Mind/Body/Spark/Bond bars.
+
+### 2. Calendar
+1. On Home tap **Connect your calendar** → allow **Full Access**.
+2. ✅ The **Now** card shows your next class with "… to go" and the room.
+3. Optional bridge: in Google Calendar make a calendar called **Ninth**, add an event
+   "Test deadline" for tomorrow 5pm. Wait for it to sync to the iPhone Calendar app, open Ninth,
+   pull down on Home. ✅ It appears under *Now* as a deadline (calendar badge).
+
+### 3. Capture (the main thing!)
+Tap **Tell Ninth something** and try each line. Check the card's guess, tap **Save it**:
+- `DSA assignment due Friday 5pm` → ✅ *Deadline*, Friday 5:00 PM, "I'll remind you N times", subject DSA
+- `remind me to buy a charger tomorrow` → ✅ *Task*, tomorrow
+- `spent RM12 on nasi lemak` → ✅ *Spend*, RM12
+- `jogged 3km around the lake` → ✅ *Workout* (+Body XP)
+- `riff idea: drop D, lots of fuzz` → ✅ *Song idea* (+Spark XP)
+- `hmm` → ✅ saved, and the Inbox badge goes up
+- Wrong guess? Tap **Change** on the card, fix it, and tell Claude the sentence.
+4. Hold the capture button → ✅ it opens listening (allow Mic + Speech). Say
+   "quiz for OOP next Wednesday", tap **Stop**, **Next**. ✅ Deadline, next Wednesday.
+5. ✅ Each save shows "+N XP" and your creature.
+
+### 4. Inbox + Coming up
+1. Tap **Inbox** → ✅ "hmm" is there. Tap **Done** → it disappears.
+2. Tap **Due** → ✅ your deadline/tasks, soonest first. Swipe right on one → **Done** → ✅ +XP.
+
+### 5. Vault
+1. Settings › **Vault**. ✅ It says "On this phone".
+2. Files app › On My iPhone › Ninth › **NinthVault** → ✅ folders `Tasks`, `Uni/Deadlines`,
+   `Money`, `Ninth/Brain/Personality.md`…; your DSA deadline is a `.md` file.
+3. Back in Ninth: **Link my Obsidian vault…** → iCloud Drive › Obsidian › your vault → **Open**.
+   ✅ Shows the vault's name. Tap **Copy N on-phone note(s)** → ✅ they appear in Obsidian.
+4. In Obsidian, open the DSA note and add a line of your own at the bottom. Capture something
+   new in Ninth. ✅ Your line is still there (Ninth never rewrites your text).
+
+### 6. Notifications
+1. Settings → ✅ **Morning briefing at 8:00** is on.
+2. Capture `call mum` (a task). On the card turn on **Has a date** and **Specific time**, set it
+   3 minutes from now, **Save it**, lock the phone. ✅ The notification arrives.
+3. Tomorrow 8:00 ✅ a briefing like "2 things today, first is … Tiny mission: …".
+
+### 7. Evolution (optional, uses Debug)
+Settings › tap Version 7× › Debug › **+100 Mind XP** six times. ✅ "Huh? Wickling is evolving…"
+→ reveal → Lumoth. (This adds real XP; it's only a test.)
+
+### What to send Claude
+- Screenshot of Home with the Now card.
+- Any sentence Ninth filed wrong (and what it should have been).
+- A bug report if anything broke.

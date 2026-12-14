@@ -4,43 +4,45 @@
 
 ## Current status
 
-**Phase 0 — Pipeline & probes: built and green in CI; waiting on Nines' on-device test.**
+**Phase 0 — done in CI** (`main`); waiting on Nines' on-device test, then tag `v0.1.0`.
+**Phase 1a — built** on branch `claude/adoring-cray-qyj5uo` (draft PR into `main`), version 0.2.0.
 
-| Item | Status |
+| Phase 1 item | Status |
 |---|---|
-| XcodeGen project (`project.yml`): app + widget extension + unit tests | ✅ written |
-| CI: llama.cpp built from source (device + simulator), cached by tag | ✅ written |
-| CI: unit tests on iOS Simulator | ✅ written |
-| CI: unsigned archive → ad-hoc-signed IPA (+ `-nowidgets` fallback IPA) | ✅ written |
-| Release workflow on `v*` tags → GitHub Release with IPA | ✅ written |
-| Hello Home screen (placeholder egg, greeting, build status) | ✅ written |
-| Capability probe (auto on each new build) | ✅ written |
-| Hidden debug screen (Settings › tap Version 7×) | ✅ written |
-| Bug report → clipboard + `Files › Ninth › Logs` | ✅ written |
-| Rolling file log + crash breadcrumbs + MetricKit crash reports | ✅ written |
-| AI Lab: download / import GGUF, SHA256 check, load, run, tokens/sec, RAM | ✅ written |
-| Widget (small/medium) + test Live Activity | ✅ written |
-| Pin model SHA256s in `ModelCatalog.swift` (from *Model hashes* workflow) | ✅ done |
-| First green CI run (20 unit tests pass, device archive, 2 IPAs ~4.7 MB) | ✅ done |
-| Nines installs + runs the Phase 0 checklist | ⏳ waiting |
-| Confirm memory limit + tokens/sec on iPhone 15 under FlareStore signing | ⏳ waiting |
+| Vault linking (Files folder picker, bookmark), on-phone fallback vault | ✅ 1a |
+| `docs/VAULT_SPEC.md`, round-trip-safe frontmatter (`MarkdownNote`) + tests | ✅ 1a |
+| Capture: text + voice (on-device) → router → confirm card → vault note | ✅ 1a |
+| Router fixtures (`NinthTests/AIFixtures/capture_routes.json`, 25 sentences) | ✅ 1a |
+| Reminder ladder (7d/3d/1d/morning/3h) with quiet hours | ✅ 1a |
+| Inbox (`Ninth/Inbox.md`) + Coming up list, swipe to finish (+XP) | ✅ 1a |
+| Starter picker, XP, permanent evolutions, moods, vault snapshot | ✅ 1a |
+| New Home: creature card, Now card (next class), capture button, quick actions | ✅ 1a |
+| Morning briefing notification (templated) | ✅ 1a |
+| Calendar (EventKit) + "Ninth" bridge calendar → deadlines | ✅ 1a |
+| Creature sprites (12) | ⏳ blocked — see below |
+| GRDB/SQLite index of the whole vault + re-index on external edits | ⏳ 1b |
+| LLM fallback for low-confidence routing (GBNF JSON) | ⏳ 1b |
+
+### Sprites
+
+Names, concepts and prompts are done (`Assets-src/creatures/README.md`). ForgeGUI rendered
+Wickling, but the image host (`*.supabase.co`) isn't reachable from Claude's sandbox, so the
+render can't be pulled in yet. Either allow that host in the cloud environment's network
+settings, or generate the sheet with the one-shot Gemini prompt and send it. Until then the
+app shows coloured pixel placeholders.
 
 ## What's next
 
-1. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
-   sends screenshots / the bug report.
-2. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
-   Live Activities) in `docs/DECISIONS.md`, adjust feature flags.
-3. Create `main` from this branch, then tag `v0.1.0` (GitHub Release with the IPA).
-4. Before the creature and Home design work in Phase 1: starter names/concepts (§15.1), UI vibe
-   (§15.4), sprite size + palette. Creature style, art style and the calendar source are decided
-   (ADR-0008, ADR-0009).
+1. Nines tests Phase 0 + 1a on the phone (`docs/TESTING_ON_DEVICE.md`), sends screenshots /
+   a bug report.
+2. Sprites in (ForgeGUI or Gemini) → pixelize → asset catalog.
+3. Phase 1b: GRDB index, LLM routing fallback, external-edit re-indexing.
+4. Phase 2 — Uni: chapters/subjects from the calendar, attendance guard, grade calculator,
+   next-class widget + Live Activity.
 
 ## Ideas waiting for Nines' OK
 
-- **Assistant → Ninth via Google Calendar.** An assistant that can read email and write to Google
-  Calendar could put deadlines it finds onto a dedicated "Ninth" calendar; that syncs to the iPhone and Ninth picks it up through EventKit, turning each one into
-  a reminder ladder or quest. No API keys, no network code in Ninth.
+- **Desktop pet link** (ADR-0010): later; Nines wants to think about it.
 
 ## Notes from the CI bring-up
 
@@ -52,8 +54,8 @@
 
 ## Phase checklist (from CLAUDE.md §14)
 
-- [ ] **Phase 0** — Pipeline & probes
-- [ ] Phase 1 — Core brain (vault, capture, router, inbox, notifications, briefing, starter + XP)
+- [x] **Phase 0** — Pipeline & probes (CI green; device test pending)
+- [ ] **Phase 1** — Core brain (1a built, 1b next) (vault, capture, router, inbox, notifications, briefing, starter + XP)
 - [ ] Phase 2 — Uni
 - [ ] Phase 3 — Ask Ninth (RAG)
 - [ ] Phase 4 — Body
@@ -68,24 +70,25 @@
 | Set | Status |
 |---|---|
 | App icon | placeholder (`Assets-src/app-icon-placeholder`) |
-| Starters × stages | not started — style decided (ADR-0008), names/concepts waiting on §15.1 |
+| Starters × stages | names + prompts done (ADR-0012); 1/12 rendered, not imported yet |
 | Moods, widget backgrounds, badges, boss icons | not started |
 
 ## Release notes
 
 <!-- release-notes:start -->
-### Ninth 0.1.0 — Phase 0: "Is this thing on?"
+### Ninth 0.2.0 — Phase 1a: "It remembers"
 
 **What's new**
-- Hello screen with Ninth's (still unhatched) egg.
-- **Capability check** runs automatically on every new build: notifications, App Group,
-  widget, Live Activities, Apple Health, Calendar, speech, GPU, OCR, Face ID, iCloud,
-  background refresh, memory limit, AI model.
-- **AI Lab**: download Qwen2.5 1.5B (or a smaller model), load it, chat with it, and see
-  tokens/sec + RAM use — all on your phone.
-- **Report a bug**: one tap copies a full report for Claude Code.
-- Hidden **Debug** screen: Settings › tap *Version* 7 times.
-- Home-screen widget + test Live Activity.
+- **Pick your starter:** Wickling (Mind), Pebblit (Body) or Fuzzlet (Spark). It earns XP from
+  what you do and evolves at 600 / 2,500 / 8,000 XP. Never dies, never loses progress.
+- **Tell Ninth anything:** tap the big button to type, hold it to talk. Ninth works out whether
+  it's a deadline, task, event, spend, workout, song idea… and shows a card to confirm.
+- **Reminders that don't nag:** deadlines get a 7-day / 3-day / 1-day / morning / 3-hours ladder,
+  never between 11:30pm and 7:30am.
+- **Your Obsidian vault:** link it in Settings › Vault; every capture becomes a Markdown note.
+- **Now card:** your next class straight from the iPhone Calendar (eBwise + Outlook).
+- **Ninth calendar bridge:** anything added to a Google Calendar called "Ninth" becomes a deadline.
+- **Morning briefing** at 8:00, **Inbox** for things Ninth wasn't sure about, new widget text.
 
-**What to test:** follow *Phase 0* in `docs/TESTING_ON_DEVICE.md`.
+**What to test:** follow *Phase 1a* in `docs/TESTING_ON_DEVICE.md`.
 <!-- release-notes:end -->
