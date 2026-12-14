@@ -165,8 +165,8 @@ enum RoomInfo {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = "\(building(for: room) ?? room) Multimedia University Cyberjaya"
         request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 2.9276, longitude: 101.6416), latitudinalMeters: 3000, longitudinalMeters: 3000)
-        let result = try? await MKLocalSearch(request: request).start()
-        return result?.mapItems.first ?? (try? await campus())
+        if let item = (try? await MKLocalSearch(request: request).start())?.mapItems.first { return item }
+        return try? await campus()
     }
 
     private static func campus() async throws -> MKMapItem? {
