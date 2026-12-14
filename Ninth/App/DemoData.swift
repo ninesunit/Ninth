@@ -11,6 +11,7 @@ enum DemoData {
         if !c.creature.hasStarter {
             c.creature.startHero(name: "Nines", look: HeroLook(skin: 1, hair: "spiky", hairColor: 0, outfit: 0, gear: ["headphones"]))
             c.creature.award([.spark: 210, .mind: 120, .body: 60, .bond: 40], reason: "demo")
+            c.creature.pendingLevelUp = nil   // keep screenshots clean
         }
         guard c.index.items.isEmpty else { return }
         let now = Date()
