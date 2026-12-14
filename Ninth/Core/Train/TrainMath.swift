@@ -215,7 +215,9 @@ enum TrainMath {
             return ISO8601DateFormatter().date(from: s)
         }
         return rows.dropFirst().compactMap { r in
-            guard r.count > max(exI, repsI), let reps = Int(Double(r[repsI]) ?? -1), reps > 0 else { return nil }
+            guard r.count > max(exI, repsI), let repsD = Double(r[repsI]), repsD > 0 else { return nil }
+            let reps = Int(repsD)
+            guard reps > 0 else { return nil }
             let weight = weightI.flatMap { $0 < r.count ? Double(r[$0]) : nil } ?? 0
             return ImportedSet(workout: titleI.map { r[$0] } ?? "Workout",
                                start: dateI.flatMap { $0 < r.count ? parseDate(r[$0]) : nil } ?? Date(timeIntervalSince1970: 0),
