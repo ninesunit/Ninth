@@ -38,12 +38,17 @@ Pokémon species list (PokeAPI): none matches, none is within 2 letters of a rea
 
 | Line | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Concept |
 |---|---|---|---|---|---|
-| Mind | Wickling | Lumoth | Inklume | Archivoth | study moth with a candle-wick antenna → lantern moth with book-page wings |
-| Body | Pebblit | Dashdillo | Strydillo | Bouldash | pebble-shelled armadillo → upright sprinter → boulder-armoured runner |
-| Spark | Fuzzlet | Riffolotl | Ampolotl | Hazelotl | fuzz-pedal axolotl → guitar-pick tail → cable gills → dreamy shoegaze haze |
+| Mind | Wickling | Lumoth | Inklume | Archivoth | arcane ninja moth: wick-flame chick → rune-winged ninja → spellbook-winged lantern warrior |
+| Body | Pebblit | Dashdillo | Strydillo | Bouldash | magma titan armadillo: cracked-shell kid → ember sprinter → molten brawler → volcanic titan |
+| Spark | Fuzzlet | Riffolotl | Ampolotl | Hazelotl | spectral sound-knight axolotl: spark-gill kid → pick-blade tail → cable-whip warrior → violet-flame knight |
 
 Evolution thresholds (total XP): 600, 2500, 8000. Data in `Ninth/Resources/Data/creatures.json`.
 Branch forms and secret forms come in Phase 5.
+
+**Revised 2026-12-14:** Nines wants the designs cooler — sleek, powerful, battle-ready (think the
+best modern starter final forms) while staying original. Sprites move to a ~64 px grid with glowing
+elemental accents; babies are confident rather than cute. Prompts describe the qualities, never
+existing characters.
 
 ---
 

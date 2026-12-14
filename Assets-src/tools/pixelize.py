@@ -23,7 +23,7 @@ NINTH_PALETTE = [_hex(h) for h in (
     '#f6a05a', '#ff9a7a', '#e0aa6e', '#9a6440', '#5f3b2c', '#a6e6c8', '#74c77f', '#3f8a5c',
     '#5aaa63', '#9fd2f5', '#5f95e0', '#3c4b91', '#cfc6e2', '#9b7fd6', '#6d55b0', '#bab5cc',
     '#7d7695', '#3a2e4a', '#231a2e', '#a8dcf5', '#6fb8e8', '#d67650', '#fff1a8', '#ffc24a',
-    '#ff7a3a', '#9c97a8', '#fbf3df')]
+    '#ff7a3a', '#e8453c', '#9c97a8', '#fbf3df')]
 
 def estimate_grid(a, args_min=8.0):
     g = a[..., :3].astype(np.int32)

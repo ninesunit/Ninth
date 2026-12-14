@@ -1,84 +1,95 @@
 # Creature art
 
-Original creatures for Ninth (ADR-0012). Minimalist pixel art (ADR-0011): ~48×48 native sprites,
-shared palette, 1 px dark outline, very readable at small sizes.
+Original creatures for Ninth (ADR-0012). Pixel art that reads instantly (ADR-0011), and
+**cool**: sleek, powerful, battle-ready designs in the spirit of the best modern monster-game
+starters. Babies are compact and confident; final forms are tall, heroic and a bit intimidating.
+
+> Prompts never name existing characters ("like Greninja / Charizard / Ceruledge"): image tools
+> then copy them, and Ninth's creatures must be original (CLAUDE.md §2). Instead the prompts
+> describe *why* those designs are cool — sharp silhouettes, strong poses, elemental effects,
+> armour, scarves and flame trails.
 
 ## Pipeline
 
-1. Render with ForgeGUI (style **Ninth creatures — minimalist pixel**, type `pixel_item`), or with
-   Gemini using the one-shot sheet prompt below.
-2. Put raw renders in `Assets-src/creatures/raw/<id>.png` (or the whole sheet as `raw/sheet.png`).
+1. Render with ForgeGUI (style **Ninth creatures — minimalist pixel**, v2, type `pixel_item`), or
+   with Gemini using the one-shot sheet prompt below.
+2. Put raw renders in `Assets-src/creatures/raw/<id>.png`, or a whole sheet as `raw/sheet.png` and
+   cut it with `python3 Assets-src/tools/slice_sheet.py raw/sheet.png raw/`.
 3. Pixelize to native size, transparent background, snapped to the shared palette:
    ```
    python3 Assets-src/tools/pixelize.py raw/wickling.png out/creature_wickling.png --palette ninth
    ```
-4. Add to `Ninth/Resources/Assets.xcassets/creature_<id>.imageset/`. The app draws sprites with
-   nearest-neighbour scaling; until a sprite exists, it shows a coloured pixel placeholder.
+4. Add to `Ninth/Resources/Assets.xcassets/creature_<id>.imageset/`. The app scales sprites with
+   nearest-neighbour; until a sprite exists it shows a coloured pixel placeholder.
 
 ## Style rules (shared by every prompt)
 
-Minimalist 2D pixel art for an original creature-collector game. ~48×48 pixel grid, crisp square
-pixels, no anti-aliasing, no gradients, no dithering. 1-pixel dark plum outline `#231a2e`.
-Flat colours with at most 2–3 shading steps, light from top-left. Soft warm palette (cream
-`#fff4e0`, pink `#f6b3c4`, rose `#e8718f`, butter `#ffd97d`, gold `#f4c24f`, orange `#f6a05a`,
-tan `#e0aa6e`, brown `#9a6440`, mint `#a6e6c8`, green `#74c77f`, sky `#9fd2f5`, blue `#5f95e0`,
-navy `#3c4b91`, lavender `#cfc6e2`, purple `#9b7fd6`, grape `#6d55b0`, stone `#9c97a8`,
-ink `#3a2e4a`). Big readable silhouette, big eyes with one white highlight pixel. Full body,
-three-quarter view, plain white background, no shadow, no text. Must not resemble any existing
-Pokémon or other franchise character.
+Clean 2D pixel art, ~64×64 grid, crisp square pixels, no anti-aliasing / gradients / dithering.
+1-pixel outline `#231a2e`. Flat colour, 3 shading steps, strong rim light from top-left, small
+glowing elemental accents (flames, runes, sparks). Sharp, angular, dynamic silhouettes; narrow
+intense eyes with one bright highlight pixel; confident three-quarter battle stances.
+Palette: black `#231a2e`, ink `#3a2e4a`, navy `#3c4b91`, blue `#5f95e0`, sky `#9fd2f5`,
+grape `#6d55b0`, purple `#9b7fd6`, lavender `#cfc6e2`, wine `#a83a55`, rose `#e8718f`,
+pink `#f6b3c4`, fire red `#e8453c`, ember `#ff7a3a`, flame gold `#ffc24a`, pale flame `#fff1a8`,
+cream `#fff4e0`, stone `#9c97a8`, dark stone `#7d7695`, moss `#3f8a5c`, green `#74c77f`,
+brown `#9a6440`. Plain white background, no shadow, no text. Original designs only.
 
 ## The creatures
 
 | id | Name | Line / stage | Description |
 |---|---|---|---|
-| wickling | Wickling | Mind 1 | Tiny round fuzzy moth chick, cream + lavender puffball body, two stubby wings, big curious eyes, one short antenna shaped like a candle wick with a small gold flame. |
-| lumoth | Lumoth | Mind 2 | Small moth, lavender wings with glowing butter-yellow spots, fluffy cream collar, wick antenna now two thin antennae with tiny flames. |
-| inklume | Inklume | Mind 3 | Slender upright moth, purple wings streaked with dark ink lines like handwriting, a quill-shaped tail, calm clever eyes. |
-| archivoth | Archivoth | Mind 4 | Large majestic lantern moth, wings patterned like open book pages, glowing gold lantern abdomen, grape and navy tones, wise expression. |
-| pebblit | Pebblit | Body 1 | Baby armadillo curled half into a ball, pebble-textured stone-grey shell, mint belly, tiny legs, sleepy happy eyes. |
-| dashdillo | Dashdillo | Body 2 | Small energetic armadillo mid-dash, segmented shell with green stripes, sweatband on its head, determined grin. |
-| strydillo | Strydillo | Body 3 | Upright running armadillo, long legs, shell stripes like running-track lanes in green and cream, athletic and confident. |
-| bouldash | Bouldash | Body 4 | Big boulder-armoured armadillo, heavy stone plates with moss-green accents, strong legs in a sprint stance, unstoppable look. |
-| fuzzlet | Fuzzlet | Spark 1 | Tiny pink axolotl, frilly rose gills with little static sparks, round body, cheeky surprised smile. |
-| riffolotl | Riffolotl | Spark 2 | Small axolotl with a tail shaped like a guitar pick, pink and orange, gills like short guitar strings, playful pose. |
-| ampolotl | Ampolotl | Spark 3 | Bigger axolotl, gills like coiled cables ending in little jack plugs, eyes like glowing VU meters, rose and gold, loud attitude. |
-| hazelotl | Hazelotl | Spark 4 | Large dreamy axolotl floating in a soft lavender haze, flowing gill fronds like reverb trails, half-closed eyes looking down, shoegaze vibe. |
+| wickling | Wickling | Mind 1 · arcane ninja moth | Compact navy-and-lavender moth chick with sharp determined eyes, a short tattered scarf, stubby swept-back wings, and a candle-wick antenna burning with a small gold flame. |
+| lumoth | Lumoth | Mind 2 | Lean, agile moth in a low crouch, wings swept back like a ninja's scarf, glowing gold runes on the wings, two flame-tipped antennae, narrow focused eyes. |
+| inklume | Inklume | Mind 3 | Tall slender ninja-moth, ink-black and grape wings ending in brush-tip blades, a long flowing ink scarf, glowing gold eyes, holding sharp quill darts between its fingers. |
+| archivoth | Archivoth | Mind 4 | Commanding arcane moth warrior, huge wings like torn spellbook pages covered in glowing gold runes, a lantern core burning in its chest, long ink scarf whipping behind, a staff of gold light; elegant and deadly. |
+| pebblit | Pebblit | Body 1 · magma titan armadillo | Chunky little armadillo standing tough, stone-grey shell with glowing orange magma cracks, a tiny nose horn, fierce little grin, clenched paws. |
+| dashdillo | Dashdillo | Body 2 | Athletic armadillo on two legs mid-sprint, shell plates split by bright magma seams, two short horns, taped fists, a trail of embers behind its feet. |
+| strydillo | Strydillo | Body 3 | Muscular bipedal armadillo brawler, rocky armour plates with molten orange between them, curved horns, a long armoured tail, fierce burning eyes, fighting stance. |
+| bouldash | Bouldash | Body 4 | Towering dragon-like armadillo titan, massive boulder shoulder plates, a molten core glowing through cracks in its chest, big curved horns, a spiked tail club trailing fire, heroic battle roar. |
+| fuzzlet | Fuzzlet | Spark 1 · spectral sound knight axolotl | Small rose axolotl with violet spark-crackling gills, a mischievous sharp grin, a little ember burning at the tail tip, standing ready. |
+| riffolotl | Riffolotl | Spark 2 | Lean upright axolotl, tail shaped like a sharp guitar-pick blade, gills like crackling strings of violet flame, cocky pose, one fist raised. |
+| ampolotl | Ampolotl | Spark 3 | Armoured axolotl warrior with a crest-like helmet head, gills turned into coiled cable whips with glowing jack-plug tips, VU-meter eyes, wreathed in purple fire. |
+| hazelotl | Hazelotl | Spark 4 | Spectral axolotl knight in wine-and-rose armour, long violet-flame gills streaming behind like a cape, wielding twin sabers of glowing sound waves, floating in a soft haze; cold, cool and powerful. |
 
 ## One-shot Gemini prompt (all 12 in one sheet)
 
-Use this if ForgeGUI is out of credits. Paste it into Gemini as-is, then send the image back.
+Paste into Gemini as-is, then send the image back to Claude.
 
 ```text
-Create ONE image: a clean sprite sheet of 12 ORIGINAL cute monster creatures for a creature-collector game, laid out in a strict grid of 3 rows × 4 columns on a plain pure-white background, every creature centred in its own equal square cell with generous white space between cells, no grid lines, no text, no labels, no numbers, no shadows.
+Create ONE image: a premium sprite sheet of 12 ORIGINAL monster creatures for a creature-collector game, laid out in a strict grid of 3 rows × 4 columns on a plain pure-white background. Each creature is centred in its own equal square cell with generous white space between cells. No grid lines, no text, no labels, no numbers, no shadows.
 
-ART STYLE (same for all 12): minimalist 2D pixel art, each creature drawn on its own ~48×48 pixel grid then scaled up so every pixel is a crisp, perfectly square, equal-sized block. No anti-aliasing, no blur, no gradients, no dithering noise, no painterly texture. A clean 1-pixel dark plum outline (#231a2e) around every silhouette. Flat colours with at most 2–3 shading steps, light from the top-left. Soft warm limited palette only: cream #fff4e0, pink #f6b3c4, rose #e8718f, butter #ffd97d, gold #f4c24f, orange #f6a05a, tan #e0aa6e, brown #9a6440, mint #a6e6c8, green #74c77f, sky #9fd2f5, blue #5f95e0, navy #3c4b91, lavender #cfc6e2, purple #9b7fd6, grape #6d55b0, stone #9c97a8, ink #3a2e4a. Big, simple, readable silhouettes; large expressive eyes with one white highlight pixel. Full body, three-quarter front view. They must NOT resemble any existing Pokémon, Digimon or other franchise character.
+ART STYLE (identical for all 12): clean 2D pixel art. Each creature is drawn on its own ~64×64 pixel grid, then scaled up so every pixel is a crisp, perfectly square, equal-sized block. No anti-aliasing, no blur, no gradients, no dithering noise, no painterly texture. A clean 1-pixel dark plum outline (#231a2e) around every silhouette. Flat colours with 3 shading steps, a strong rim light from the top-left, and small glowing elemental accents (flames, runes, sparks).
 
-Each ROW is one evolution line, growing bigger and more detailed from left (baby) to right (final form):
+DESIGN: these must look COOL — sleek, powerful and battle-ready, like the best modern monster-game starters and their final evolutions. Sharp, angular, dynamic silhouettes; swept-back shapes; flowing scarves, flame trails and armour plates; narrow, intense eyes with one bright highlight pixel; confident three-quarter battle stances. Babies (left column) are compact and confident, not chubby or derpy. Final forms (right column) are tall, heroic and a little intimidating. Every design must be completely ORIGINAL and must NOT resemble any existing Pokémon, Digimon or other franchise character.
 
-ROW 1 — study moth line (purples, lavender, gold):
-1. tiny round fuzzy moth chick, cream and lavender puffball, two stubby wings, big curious eyes, one short antenna shaped like a candle wick with a small gold flame on top;
-2. small moth with lavender wings dotted with glowing butter-yellow spots, fluffy cream collar, two thin antennae with tiny flames;
-3. slender upright moth, purple wings streaked with dark ink lines like handwriting, quill-shaped tail, calm clever eyes;
-4. large majestic lantern moth, wings patterned like open book pages, glowing gold lantern belly, grape and navy tones, wise expression.
+PALETTE (use only these): black #231a2e, ink #3a2e4a, navy #3c4b91, blue #5f95e0, sky #9fd2f5, grape #6d55b0, purple #9b7fd6, lavender #cfc6e2, wine #a83a55, rose #e8718f, pink #f6b3c4, fire red #e8453c, ember #ff7a3a, flame gold #ffc24a, pale flame #fff1a8, cream #fff4e0, stone #9c97a8, dark stone #7d7695, moss #3f8a5c, green #74c77f, brown #9a6440.
 
-ROW 2 — runner armadillo line (stone grey, greens, cream):
-1. baby armadillo half curled into a ball, pebble-textured stone-grey shell, mint belly, tiny legs, sleepy happy eyes;
-2. small energetic armadillo mid-dash, segmented shell with green stripes, sweatband on its head, determined grin;
-3. upright running armadillo with long legs, shell stripes like running-track lanes in green and cream, confident athletic pose;
-4. big boulder-armoured armadillo, heavy stone plates with moss-green accents, strong legs in a sprinting stance, unstoppable look.
+Each ROW is one evolution line, growing bigger, sharper and more powerful from left (stage 1) to right (stage 4):
 
-ROW 3 — music axolotl line (pinks, rose, orange, gold, lavender):
-1. tiny pink axolotl, frilly rose gills crackling with little static sparks, round body, cheeky surprised smile;
-2. small axolotl whose tail is shaped like a guitar pick, pink and orange, gills like short guitar strings, playful pose;
-3. bigger axolotl with gills like coiled audio cables ending in little jack plugs, eyes like glowing VU meters, rose and gold, loud attitude;
-4. large dreamy axolotl floating in a soft lavender haze, long flowing gill fronds like reverb trails, half-closed eyes looking down at its feet, shoegaze vibe.
+ROW 1 — ARCANE NINJA MOTH line (navy, grape, purple, lavender, gold flames):
+1. compact navy-and-lavender moth chick with sharp determined eyes, a short tattered scarf, stubby swept-back wings, and a candle-wick antenna burning with a small gold flame;
+2. lean, agile moth in a low crouch, wings swept back like a ninja's scarf, glowing gold runes on its wings, two flame-tipped antennae, narrow focused eyes;
+3. tall slender ninja-moth, ink-black and grape wings ending in brush-tip blades, a long flowing ink scarf, glowing gold eyes, sharp quill darts held between its fingers;
+4. commanding arcane moth warrior, huge wings like torn spellbook pages covered in glowing gold runes, a lantern core burning in its chest, a long ink scarf whipping behind it, holding a staff of gold light — elegant and deadly.
 
-Keep all 12 in the same consistent pixel size, outline weight and palette, like one official sprite sheet.
+ROW 2 — MAGMA TITAN ARMADILLO line (stone greys, moss, glowing ember and gold magma):
+1. chunky little armadillo standing tough, stone-grey shell with glowing orange magma cracks, a tiny nose horn, a fierce little grin, clenched paws;
+2. athletic armadillo on two legs mid-sprint, shell plates split by bright magma seams, two short horns, taped fists, a trail of embers behind its feet;
+3. muscular bipedal armadillo brawler, rocky armour plates with molten orange glowing between them, curved horns, a long armoured tail, fierce burning eyes, fighting stance;
+4. towering dragon-like armadillo titan, massive boulder shoulder plates, a molten core glowing through cracks in its chest, big curved horns, a spiked tail club trailing fire, heroic battle roar.
+
+ROW 3 — SPECTRAL SOUND-KNIGHT AXOLOTL line (rose, wine, pink, violet flame, gold):
+1. small rose axolotl with violet spark-crackling gills, a mischievous sharp grin, a little ember burning at the tip of its tail, standing ready;
+2. lean upright axolotl whose tail is a sharp guitar-pick-shaped blade, gills like crackling strings of violet flame, cocky pose with one fist raised;
+3. armoured axolotl warrior with a crest-like helmet head, gills turned into coiled cable whips with glowing jack-plug tips, eyes like glowing VU meters, wreathed in purple fire;
+4. spectral axolotl knight in wine-and-rose armour, long violet-flame gills streaming behind it like a cape, wielding twin sabers made of glowing sound waves, floating in a soft haze — cold, cool and powerful.
+
+Keep all 12 consistent in pixel size, outline weight, lighting and palette, like one official sprite sheet.
 ```
 
 ## Generated so far
 
 | id | Tool | Status |
 |---|---|---|
-| wickling | ForgeGUI (`ninth-wickling-v1`) | rendered; not imported yet (image host not reachable from Claude's sandbox) |
+| wickling | ForgeGUI (`ninth-wickling-v1`, old cute style v1) | superseded by the cooler v2 style; never imported |
 | others | — | waiting |
