@@ -89,7 +89,21 @@ Keep all 12 consistent in pixel size, outline weight, lighting and palette, like
 
 ## Generated so far
 
-| id | Tool | Status |
+| What | Source | Status |
 |---|---|---|
-| wickling | ForgeGUI (`ninth-wickling-v1`, old cute style v1) | superseded by the cooler v2 style; never imported |
-| others | — | waiting |
+| All 12 (sheet) | Gemini, one-shot prompt above (`raw/sheet.png`), 2026-12-14 | ✅ in the app |
+
+Processing used for this sheet (the render is soft, not on a true pixel grid, so grid detection
+doesn't work):
+
+```
+python3 Assets-src/tools/slice_sheet.py raw/sheet.png raw/
+python3 Assets-src/tools/downscale_sprite.py raw/<id>.png out/creature_<id>.png \
+    --factor 4 --outline --exclude "#a6e6c8,#74c77f,#3f8a5c,#5aaa63"
+```
+
+`--factor 4` is the same for every creature, so relative sizes stay right (babies ~45 px, finals
+~64 px). Greens are left out of the palette because none of these creatures are green and they
+caused stray specks. `preview/sheet_x5.png` shows all 12 at 5×.
+
+The old ForgeGUI Wickling render (cute v1 style) was superseded and never imported.

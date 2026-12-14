@@ -49,6 +49,16 @@ final class CreatureRulesTests: XCTestCase {
         XCTAssertEqual(Set(catalog.lines.flatMap { $0.stages.map(\.sprite) }).count, 12)
     }
 
+    func testEverySpriteIsInTheAssetCatalog() {
+        for stage in catalog.lines.flatMap(\.stages) {
+            let image = UIImage(named: stage.sprite, in: Bundle(for: AppContainer.self), with: nil)
+            XCTAssertNotNil(image, "missing sprite \(stage.sprite)")
+            if let image {
+                XCTAssertLessThanOrEqual(max(image.size.width, image.size.height), 64, "\(stage.sprite) bigger than the 64 px reference")
+            }
+        }
+    }
+
     func testStageThresholds() {
         let t = [0, 600, 2500, 8000]
         XCTAssertEqual(CreatureRules.stage(forTotalXP: 0, thresholds: t, stageCount: 4), 1)

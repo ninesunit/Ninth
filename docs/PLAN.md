@@ -19,25 +19,22 @@
 | New Home: creature card, Now card (next class), capture button, quick actions | ✅ 1a |
 | Morning briefing notification (templated) | ✅ 1a |
 | Calendar (EventKit) + "Ninth" bridge calendar → deadlines | ✅ 1a |
-| Creature sprites (12) | ⏳ blocked — see below |
+| Creature sprites (12), cooler v2 direction, pixel-exact scaling | ✅ 1a |
 | GRDB/SQLite index of the whole vault + re-index on external edits | ⏳ 1b |
 | LLM fallback for low-confidence routing (GBNF JSON) | ⏳ 1b |
 
 ### Sprites
 
-Names, concepts and prompts are done (`Assets-src/creatures/README.md`). ForgeGUI rendered
-Wickling, but the image host (`*.supabase.co`) isn't reachable from Claude's sandbox, so the
-render can't be pulled in yet. Either allow that host in the cloud environment's network
-settings, or generate the sheet with the one-shot Gemini prompt and send it. Until then the
-app shows coloured pixel placeholders.
+All 12 are in (Gemini sheet → `slice_sheet.py` → `downscale_sprite.py`, see
+`Assets-src/creatures/README.md`). They're drawn at whole-device-pixel scales so every pixel is
+crisp. Next for art: app icon from a creature, widget art, mood variants (Phase 5).
 
 ## What's next
 
 1. Nines tests Phase 0 + 1a on the phone (`docs/TESTING_ON_DEVICE.md`), sends screenshots /
    a bug report.
-2. Sprites in (ForgeGUI or Gemini) → pixelize → asset catalog.
-3. Phase 1b: GRDB index, LLM routing fallback, external-edit re-indexing.
-4. Phase 2 — Uni: chapters/subjects from the calendar, attendance guard, grade calculator,
+2. Phase 1b: GRDB index, LLM routing fallback, external-edit re-indexing.
+3. Phase 2 — Uni: chapters/subjects from the calendar, attendance guard, grade calculator,
    next-class widget + Live Activity.
 
 ## Ideas waiting for Nines' OK
@@ -70,7 +67,7 @@ app shows coloured pixel placeholders.
 | Set | Status |
 |---|---|
 | App icon | placeholder (`Assets-src/app-icon-placeholder`) |
-| Starters × stages | names + prompts done (ADR-0012); 1/12 rendered, not imported yet |
+| Starters × stages | ✅ 12/12 in the app (Gemini sheet, v2 cool direction) |
 | Moods, widget backgrounds, badges, boss icons | not started |
 
 ## Release notes

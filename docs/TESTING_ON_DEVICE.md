@@ -73,8 +73,8 @@ Tick each, screenshot anything ❌ or weird.
 ### 1. Starter
 1. Install the new IPA over the old one (your Phase 0 test results stay).
 2. ✅ The **Pick your partner** screen appears. Tap each card: it highlights.
-3. Pick one, optionally type a nickname, tap **Hatch**. ✅ Home appears with your creature
-   (a coloured pixel placeholder until the real art lands) and Mind/Body/Spark/Bond bars.
+3. Pick one, optionally type a nickname, tap **Hatch**. ✅ Home appears with your creature's
+   pixel sprite (crisp, not blurry) and Mind/Body/Spark/Bond bars.
 
 ### 2. Calendar
 1. On Home tap **Connect your calendar** → allow **Full Access**.
@@ -117,7 +117,7 @@ Tap **Tell Ninth something** and try each line. Check the card's guess, tap **Sa
 
 ### 7. Evolution (optional, uses Debug)
 Settings › tap Version 7× › Debug › **+100 Mind XP** six times. ✅ "Huh? Wickling is evolving…"
-→ reveal → Lumoth. (This adds real XP; it's only a test.)
+→ reveal → the stage-2 sprite (e.g. Lumoth). (This adds real XP; it's only a test.)
 
 ### What to send Claude
 - Screenshot of Home with the Now card.

@@ -9,22 +9,31 @@ struct CreatureSpriteView: View {
     var size: CGFloat = 160
     var animated: Bool = true
 
+    /// Native size of the biggest sprites (final forms).
+    static let referencePixels: CGFloat = 64
+
     @State private var bob = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Group {
-            if UIImage(named: sprite) != nil {
-                Image(sprite)
+            if let image = UIImage(named: sprite) {
+                // Scale against a 64 px reference so babies stay smaller than final forms, rounded
+                // down to whole *device* pixels (e.g. 4/3 pt on a 3× screen) so every art pixel
+                // is the same size — no lumpy pixels.
+                let k = max(1 / displayScale, floor(size / CreatureSpriteView.referencePixels * displayScale) / displayScale)
+                Image(uiImage: image)
                     .resizable()
                     .interpolation(.none)
                     .antialiased(false)
-                    .scaledToFit()
+                    .frame(width: image.size.width * k, height: image.size.height * k)
+                    .accessibilityHidden(true)
             } else {
                 PixelPlaceholder(color: lineColor)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: size, height: size, alignment: .bottom)
         .offset(y: bob ? -size * 0.03 : size * 0.02)
         .onAppear {
             guard animated, !reduceMotion else { return }
