@@ -9,6 +9,11 @@ options:
   generateEmptyDirectories: true
   groupSortPosition: top
 
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: "7.12.0"
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -76,6 +81,7 @@ targets:
       - framework: Vendor/llama.xcframework
         embed: true
         codeSign: false
+      - package: GRDB
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth

@@ -7,11 +7,12 @@ Keep this list short. Every entry says why it exists.
 | Dependency | Version | How | Why |
 |---|---|---|---|
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) | tag in `scripts/llama-version.txt` (currently `b13209`) | Built from source in CI into `Vendor/llama.xcframework` (iOS device + simulator), embedded as a dynamic framework | On-device LLM inference with Metal. No API keys (CLAUDE.md §3). |
+| [GRDB.swift](https://github.com/groue/GRDB.swift) (MIT) | 7.12+ (SPM) | Swift package | SQLite index + app state (CLAUDE.md §3): notes + full-text search (FTS5), embeddings, attendance, grades, health days, places, spends, flashcards, XP history. Rebuildable from the vault. |
 
 Apple frameworks only otherwise (SwiftUI, Vision, HealthKit, EventKit, Speech, ActivityKit,
 WidgetKit, MetricKit, CryptoKit…).
 
-Not added yet, planned: **GRDB** (SQLite) in Phase 1.
+Semantic search uses Apple's on-device `NLEmbedding` (no extra model download).
 
 ## Build-time (CI only)
 

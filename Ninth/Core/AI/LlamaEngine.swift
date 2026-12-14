@@ -224,6 +224,9 @@ actor LlamaEngine: LanguageModel {
 
     private func makeSampler(vocab: OpaquePointer, options: GenerationOptions) -> UnsafeMutablePointer<llama_sampler> {
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
+        if let grammar = options.grammar, let g = llama_sampler_init_grammar(vocab, grammar, "root") {
+            llama_sampler_chain_add(chain, g)
+        }
         llama_sampler_chain_add(chain, llama_sampler_init_penalties(llama_vocab_n_tokens(vocab), 64, options.repeatPenalty, 0, 0))
         llama_sampler_chain_add(chain, llama_sampler_init_top_k(options.topK))
         llama_sampler_chain_add(chain, llama_sampler_init_top_p(options.topP, 1))

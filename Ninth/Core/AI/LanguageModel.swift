@@ -14,6 +14,8 @@ struct GenerationOptions: Sendable, Hashable {
     var topP: Float = 0.9
     var repeatPenalty: Float = 1.1
     var seed: UInt32 = UInt32.random(in: 0...UInt32.max - 1)
+    /// Optional GBNF grammar: output is constrained to it (structured JSON for routing etc.).
+    var grammar: String? = nil
 }
 
 /// Timing numbers shown in the AI lab ("tokens/sec").

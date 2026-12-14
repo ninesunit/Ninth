@@ -221,6 +221,48 @@ final class ModelManager {
         }
     }
 
+    // MARK: - Using the model from features
+
+    /// The model file to use: the selected catalog model if downloaded, else any installed GGUF.
+    var preferredModelURL: URL? {
+        if isInstalled(selectedSpec) { return selectedSpec.localURL }
+        return installedFiles.first
+    }
+
+    var hasModel: Bool { preferredModelURL != nil }
+
+    /// Loads the model if it's downloaded but not loaded. Returns whether it's ready.
+    func ensureLoaded() async -> Bool {
+        if loadedInfo != nil { return true }
+        guard flags.isOn(.localLLM), let url = preferredModelURL else { return false }
+        if case .loading = state {
+            while case .loading = state { try? await Task.sleep(for: .milliseconds(200)) }
+            return loadedInfo != nil
+        }
+        load(url: url)
+        while case .loading = state { try? await Task.sleep(for: .milliseconds(200)) }
+        return loadedInfo != nil
+    }
+
+    /// One-shot completion (no UI state), e.g. routing, briefings, flashcards.
+    func complete(_ messages: [ChatMessage], maxTokens: Int = 200, temperature: Float = 0.4, grammar: String? = nil) async -> String? {
+        guard await ensureLoaded() else { return nil }
+        var options = GenerationOptions()
+        options.maxTokens = maxTokens
+        options.temperature = temperature
+        options.grammar = grammar
+        var out = ""
+        do {
+            for try await event in engine.generate(messages: messages, options: options) {
+                if case .token(let t) = event { out += t }
+            }
+            return out
+        } catch {
+            Log.error("Completion failed: \(error.localizedDescription)", category: "ai")
+            return nil
+        }
+    }
+
     // MARK: - Status text (debug screen + bug reports)
 
     var statusSummary: String {

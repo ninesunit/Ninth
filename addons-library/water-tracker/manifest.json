@@ -1,0 +1,7 @@
+{
+  "name": "Water tracker",
+  "version": "1.0.0",
+  "description": "Tap a button for every glass of water. Resets daily. +1 Bond per 4 glasses.",
+  "permissions": ["storage", "creature"],
+  "entry": "main.js"
+}

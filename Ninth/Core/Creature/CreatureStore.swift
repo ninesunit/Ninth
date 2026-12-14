@@ -16,6 +16,8 @@ final class CreatureStore {
     private(set) var lastCaptureAt: Date?
 
     private let fileURL = Paths.applicationSupport.appendingPathComponent("creature.json")
+    /// XP history for recaps and insights.
+    var db: AppDatabase?
     private let vault: VaultStore
 
     init(vault: VaultStore, catalog: CreatureCatalog = .load()) {
@@ -65,6 +67,10 @@ final class CreatureStore {
             Task { await appendEvolutionLog(evolution) }
         }
         Log.info("XP +\(xp.values.reduce(0, +)) (\(reason)) → total \(next.totalXP)", category: "creature")
+        if let db {
+            let events = xp.filter { $0.value > 0 }.map { XPEvent(date: Date(), stat: $0.key.rawValue, amount: $0.value, reason: reason) }
+            Task { _ = try? await db.writer.write { db in for e in events { var x = e; try x.insert(db) } } }
+        }
         save()
     }
 

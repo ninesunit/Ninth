@@ -71,7 +71,7 @@ struct CaptureSheet: View {
 
                 Button("Next") {
                     voice.stop()
-                    draft = container.capture.propose(text)
+                    Task { draft = await container.capture.proposeSmart(text) }
                 }
                 .buttonStyle(PixelButtonStyle())
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

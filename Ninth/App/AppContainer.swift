@@ -8,38 +8,106 @@ final class AppContainer {
     let flags: FeatureFlags
     let models: ModelManager
     let probe: CapabilityProbe
+    let db: AppDatabase
     let vault: VaultStore
     let index: ItemIndex
     let creature: CreatureStore
     let calendar: CalendarService
     let capture: CaptureService
+    let indexer: NoteIndexer
+    let search: BrainSearch
+    let ask: AskNinth
+    let journal: JournalService
+    let uni: UniStore
+    let body: BodyStore
+    let life: FoodMoneyStore
+    let rules: RuleEngine
+    let addons: AddonStore
+    let focus: FocusService
+    let riffs: RiffRecorder
+    let places: PlacesReminders
 
     private(set) var isRefreshing = false
+    private(set) var lastRefresh: Date?
 
     init() {
         let flags = FeatureFlags()
         self.flags = flags
-        self.models = ModelManager(flags: flags)
+        let models = ModelManager(flags: flags)
+        self.models = models
         self.probe = CapabilityProbe(flags: flags)
+        let db = AppDatabase.makeShared()
+        self.db = db
         let vault = VaultStore()
         self.vault = vault
         let index = ItemIndex()
         self.index = index
         let creature = CreatureStore(vault: vault)
+        creature.db = db
         self.creature = creature
-        self.calendar = CalendarService()
-        self.capture = CaptureService(vault: vault, creature: creature, index: index)
+        let calendar = CalendarService()
+        self.calendar = calendar
+        let capture = CaptureService(vault: vault, creature: creature, index: index, models: models)
+        self.capture = capture
+        self.indexer = NoteIndexer(db: db)
+        let search = BrainSearch(db: db)
+        self.search = search
+        self.ask = AskNinth(models: models, search: search, vault: vault)
+        self.journal = JournalService(db: db, vault: vault, models: models)
+        self.uni = UniStore(db: db, calendar: calendar, vault: vault, index: index, creature: creature, models: models)
+        self.body = BodyStore(db: db, creature: creature, calendar: calendar, flags: flags)
+        let life = FoodMoneyStore(db: db, vault: vault, creature: creature, models: models)
+        self.life = life
+        let rules = RuleEngine(vault: vault, creature: creature, models: models)
+        self.rules = rules
+        self.addons = AddonStore(vault: vault, db: db, creature: creature)
+        self.focus = FocusService(db: db, creature: creature, rules: rules, flags: flags)
+        self.riffs = RiffRecorder(vault: vault, creature: creature)
+        let places = PlacesReminders()
+        self.places = places
+
+        // Captures feed the other modules.
+        capture.onSaved = { draft, _ in
+            if draft.kind == .expense, let amount = draft.amount {
+                await life.recordCapturedSpend(amount: NSDecimalNumber(decimal: amount).doubleValue, label: draft.title)
+            }
+            if draft.kind == .place {
+                await life.savePlace(Place(name: draft.title, notes: draft.text))
+            }
+            if draft.kind == .workout { await rules.handle(.workout) }
+            await rules.handle(.capture(draft.kind))
+            if let location = PlacesReminders.parse(draft.text) {
+                _ = await places.remind(location.task, whenArrivingAt: location.place)
+            }
+        }
+        capture.onCompleted = { item in
+            if item.kind == .deadline { await rules.handle(.deadlineDone) }
+        }
     }
 
-    /// Runs when the app becomes active: vault layout, index, calendar (+ bridge), briefing.
-    func refresh() async {
+    /// Runs when the app becomes active (rate-limited to once a minute unless forced).
+    func refresh(force: Bool = false) async {
         guard !isRefreshing else { return }
+        if !force, let last = lastRefresh, Date().timeIntervalSince(last) < 60 { return }
         isRefreshing = true
-        defer { isRefreshing = false }
+        defer { isRefreshing = false; lastRefresh = Date() }
         await vault.prepare()
         await calendar.refresh(vault: vault, importBridge: flags.isOn(.calendarBridge))
         await index.refresh(vault: vault)
+        _ = await indexer.sync(io: vault.io)
+        await rules.reload()
+        await uni.reload()
+        await uni.syncAttendance()
+        await body.reload()
+        if body.authorized { await body.sync() }
+        await life.reload()
+        await addons.reload()
+        await journal.refreshOnThisDay()
+        await journal.refreshInsights()
+        await journal.writeDailyRecapIfDue()
+        _ = await journal.writeWeeklyReviewIfDue()
         await scheduleBriefing()
+        updateNextClassActivity()
     }
 
     func scheduleBriefing() async {
@@ -59,6 +127,16 @@ final class AppContainer {
         await Briefing.scheduleNext(input: input)
     }
 
+    /// Next class within the hour → Live Activity countdown.
+    func updateNextClassActivity() {
+        guard let next = calendar.nextUp, next.start > Date(), next.start.timeIntervalSinceNow < 3600,
+              uni.subject(matching: next.title) != nil || uni.activeSubjects.isEmpty else { return }
+        guard !LiveActivities.isRunning(.nextClass) else { return }
+        LiveActivities.start(kind: .nextClass, title: next.title, subtitle: next.location ?? "", start: Date(), end: next.start,
+                             sprite: creature.currentStage?.sprite ?? "", accent: LiveActivities.accentHex(for: creature.line?.color ?? ""),
+                             enabled: flags.isOn(.liveActivities))
+    }
+
     /// Collects everything for a bug report.
     func makeBugReport(whatHappened: String, feature: String, steps: String) -> BugReport {
         Log.file.flush()
@@ -67,6 +145,9 @@ final class AppContainer {
         - Items indexed: \(index.items.count) (\(index.openItems.count) open), inbox \(index.inbox.count)
         - Calendar: \(calendar.statusText), \(calendar.upcoming.count) upcoming, bridge "\(calendar.bridgeCalendarName)"
         - Creature: \(creature.state.map { "\($0.lineID) stage \($0.stage), \($0.totalXP) XP" } ?? "not hatched")
+        - Uni: \(uni.chapters.count) chapter(s), \(uni.activeSubjects.count) subject(s)
+        - Body: Health \(body.authorized ? "connected" : "not connected"), \(body.days.count) days, \(body.workouts.count) workouts
+        - Rules: \(rules.rules.count) (\(rules.errors.count) invalid), add-ons: \(addons.addons.count)
         """
         return BugReport(
             build: BuildInfo.current,
