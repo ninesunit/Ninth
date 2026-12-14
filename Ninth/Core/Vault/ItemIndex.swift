@@ -62,7 +62,7 @@ final class ItemIndex {
         Log.debug("Indexed \(found.count) items, \(inbox.count) inbox entries", category: "index")
     }
 
-    static func item(from note: MarkdownNote, path: String) -> VaultItem? {
+    nonisolated static func item(from note: MarkdownNote, path: String) -> VaultItem? {
         let kind = note["type"].flatMap(CaptureKind.init(rawValue:)) ?? {
             if path.hasPrefix("Uni/Deadlines") { return .deadline }
             if path.hasPrefix("Events") { return .event }
@@ -90,7 +90,7 @@ final class ItemIndex {
         return parseInbox(text)
     }
 
-    static func parseInbox(_ text: String) -> [InboxEntry] {
+    nonisolated static func parseInbox(_ text: String) -> [InboxEntry] {
         text.components(separatedBy: "\n").enumerated().compactMap { i, line in
             let t = line.trimmingCharacters(in: .whitespaces)
             guard t.hasPrefix("- [ ] ") else { return nil }

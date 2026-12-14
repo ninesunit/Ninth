@@ -31,7 +31,7 @@ struct InboxView: View {
     }
 
     /// Strips the "_(stamp, guessed x)_ → [[link]]" suffix Ninth adds.
-    static func plainText(_ line: String) -> String {
+    nonisolated static func plainText(_ line: String) -> String {
         if let r = line.range(of: " _(") { return String(line[..<r.lowerBound]) }
         return line
     }
