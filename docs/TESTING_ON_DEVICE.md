@@ -129,3 +129,38 @@ Settings › tap Version 7× › Debug › **+100 Mind XP** six times. ✅ "Huh?
 - Screenshot of Home with the Now card.
 - Any sentence Ninth filed wrong (and what it should have been).
 - A bug report if anything broke.
+
+---
+
+## Full app checklist (0.2.0 test releases)
+
+Do these in any order. Screenshot anything that looks off and say what you expected.
+
+**Ninth (home)**
+- [ ] Creature breathes and hops by itself; tap it → it jumps + says something; hold → hearts.
+- [ ] "Connect your calendar" works (or tells you why and opens Settings). Next class appears.
+- [ ] Tell Ninth: `DSA assignment due Friday 5pm` → Deadline card → Save → +XP.
+- [ ] Hold the big button → talk → it transcribes.
+
+**Brain**
+- [ ] Search a word from something you captured → it's found.
+- [ ] Ask Ninth "what's due this week?" (download the model in Settings › AI Lab first for real answers).
+
+**Uni**
+- [ ] Start a chapter (name + dates). Add subjects — your calendar's subject codes should be suggested.
+- [ ] Timetable shows this week's classes. Tap a subject → attendance %, add an assessment, see "need X% in final".
+- [ ] Scan: pick a screenshot of an announcement with a date → deadlines proposed.
+
+**Body**
+- [ ] Connect Apple Health → steps chart, workouts from Lyfta/Strava, readiness ring, tiny mission.
+- [ ] Focus timer 5 min → lock screen shows the countdown with your creature.
+
+**More**
+- [ ] Eat: add 3 places → "Ninth, pick!", Spin, Swipe mode with someone.
+- [ ] Money: quick log a kopi, scan a receipt, see safe-to-spend.
+- [ ] Games: play all three. Prank kit: try one, exit with a long-press.
+- [ ] Rules: teach "remind me to stretch after every jog".
+- [ ] Siri: "Add to Ninth" → say something → it's filed.
+
+**Send Claude:** screenshots of anything ugly/confusing, sentences Ninth misfiled, and a bug
+report (Settings › Report a bug) if anything breaks.

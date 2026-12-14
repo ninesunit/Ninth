@@ -4,42 +4,35 @@
 
 ## Current status
 
-**Phase 0 — done in CI** (`main`); waiting on Nines' on-device test, then tag `v0.1.0`.
-**Phase 1a — built** on branch `claude/adoring-cray-qyj5uo` (draft PR into `main`), version 0.2.0.
+**All phases built (version 0.2.0), CI green.** Next: Nines tests on the phone, then polish.
+Branch `claude/adoring-cray-qyj5uo`, draft PR into `main`. Every green build is a test release.
 
-| Phase 1 item | Status |
-|---|---|
-| Vault linking (Files folder picker, bookmark), on-phone fallback vault | ✅ 1a |
-| `docs/VAULT_SPEC.md`, round-trip-safe frontmatter (`MarkdownNote`) + tests | ✅ 1a |
-| Capture: text + voice (on-device) → router → confirm card → vault note | ✅ 1a |
-| Router fixtures (`NinthTests/AIFixtures/capture_routes.json`, 25 sentences) | ✅ 1a |
-| Reminder ladder (7d/3d/1d/morning/3h) with quiet hours | ✅ 1a |
-| Inbox (`Ninth/Inbox.md`) + Coming up list, swipe to finish (+XP) | ✅ 1a |
-| Starter picker, XP, permanent evolutions, moods, vault snapshot | ✅ 1a |
-| New Home: creature card, Now card (next class), capture button, quick actions | ✅ 1a |
-| Morning briefing notification (templated) | ✅ 1a |
-| Calendar (EventKit) + "Ninth" bridge calendar → deadlines | ✅ 1a |
-| Creature sprites (12), cooler v2 direction, pixel-exact scaling | ✅ 1a |
-| GRDB/SQLite index of the whole vault + re-index on external edits | ⏳ 1b |
-| LLM fallback for low-confidence routing (GBNF JSON) | ⏳ 1b |
+| Phase | What's in | Status |
+|---|---|---|
+| 0 Pipeline & probes | CI, IPA, test releases, capability probe, debug, bug report, AI Lab | ✅ tested on device |
+| 1 Core brain | Vault link + spec, capture (text/voice) → router (+LLM fallback) → confirm → note + reminders, Inbox, briefing, starters + XP + evolutions, living creature | ✅ built |
+| 2 Uni | Chapters, subjects from calendar, timetable, auto attendance + guard, grades + needed-on-final, exam bosses, flashcards (SM-2, AI or heuristic), screenshot OCR import, chapter close, bridge calendar, next-class Live Activity | ✅ built |
+| 3 Ask Ninth | SQLite + FTS5 index, NLEmbedding semantic search, RAG chat with citations, universal search, daily recap, weekly review | ✅ built |
+| 4 Body | HealthKit sync (workouts, steps, sleep, RHR, weight), Body XP, readiness, tiny missions, jog window (Open-Meteo), Face-ID-gated weekly weight trend | ✅ built |
+| 5 Creature | 12 sprites, moods, living animations, evolutions, creature card, exam bosses | ✅ built (branch/secret forms: later) |
+| 6 Food & Money | Places, picker, spin wheel, two-person swipe, fridge→meal, spend log, receipt OCR, safe-to-spend | ✅ built |
+| 7 Self-evolution | Rules.md engine + “teach Ninth” (patterns or grammar-constrained AI), JavaScriptCore add-ons with permissions + `addons-library/` | ✅ built |
+| 8 Fun & recaps | Hop Run, Quick Draw, Echo; prank kit; month card, season story; On this day; pattern insights | ✅ built |
+| 9 Integrations | Siri/Shortcuts (Add, What's next, Log spend, Focus), location reminders, focus mode + Live Activity, music corner recorder | ✅ built (desktop pet link: later) |
 
-### Sprites
+### Known limits
 
-All 12 are in (Gemini sheet → `slice_sheet.py` → `downscale_sprite.py`, see
-`Assets-src/creatures/README.md`). They're drawn at whole-device-pixel scales so every pixel is
-crisp. Next for art: app icon from a creature, widget art, mood variants (Phase 5).
+- **App Group isn't granted by FlareStore** → the home-screen widget can't show Ninth's data and
+  there's no share extension. Live Activities + Siri/Shortcuts cover those jobs (ADR-0018).
+- Branch / secret evolution forms need art; the data model is ready.
+- Desktop pet link (ADR-0010) waits on Nines.
 
 ## What's next
 
-1. Nines tests Phase 0 + 1a on the phone (`docs/TESTING_ON_DEVICE.md`), sends screenshots /
-   a bug report.
-2. Phase 1b: GRDB index, LLM routing fallback, external-edit re-indexing.
-3. Phase 2 — Uni: chapters/subjects from the calendar, attendance guard, grade calculator,
-   next-class widget + Live Activity.
-
-## Ideas waiting for Nines' OK
-
-- **Desktop pet link** (ADR-0010): later; Nines wants to think about it.
+1. Nines installs the latest test release and runs the **full checklist** in
+   `docs/TESTING_ON_DEVICE.md`; sends screenshots + bug reports.
+2. Polish pass from his feedback and the CI screenshots (`screenshots.zip` on each test release).
+3. Tag `v1.0.0-beta` once the daily loop feels right.
 
 ## Notes from the CI bring-up
 
@@ -73,19 +66,22 @@ crisp. Next for art: app icon from a creature, widget art, mood variants (Phase 
 ## Release notes
 
 <!-- release-notes:start -->
-### Ninth 0.2.0 — Phase 1a: "It remembers"
+### Ninth 0.2.0 — the whole app
 
 **What's new**
-- **Pick your starter:** Wickling (Mind), Pebblit (Body) or Fuzzlet (Spark). It earns XP from
-  what you do and evolves at 600 / 2,500 / 8,000 XP. Never dies, never loses progress.
-- **Tell Ninth anything:** tap the big button to type, hold it to talk. Ninth works out whether
-  it's a deadline, task, event, spend, workout, song idea… and shows a card to confirm.
-- **Reminders that don't nag:** deadlines get a 7-day / 3-day / 1-day / morning / 3-hours ladder,
-  never between 11:30pm and 7:30am.
-- **Your Obsidian vault:** link it in Settings › Vault; every capture becomes a Markdown note.
-- **Now card:** your next class straight from the iPhone Calendar (eBwise + Outlook).
-- **Ninth calendar bridge:** anything added to a Google Calendar called "Ninth" becomes a deadline.
-- **Morning briefing** at 8:00, **Inbox** for things Ninth wasn't sure about, new widget text.
+- **Five tabs:** Ninth (home), Brain, Uni, Body, More.
+- **Your creature is alive:** breathes, hops, looks around, reacts to taps, loves pets (hold),
+  sleeps at night with Zzz, flops dramatically when you haven't moved. Pixel sprites for all 12 forms.
+- **Brain:** search everything, **Ask Ninth** (answers from your notes with sources), journal with
+  nightly recaps, weekly review, On this day, pattern insights.
+- **Uni:** chapters, subjects found in your calendar, timetable, automatic attendance + "you can
+  miss N more", grades + "need X% in the final", exam bosses, flashcards, scan a screenshot for deadlines.
+- **Body:** Apple Health (Lyfta/Strava workouts, steps, sleep), readiness, tiny missions, jog windows,
+  focus timer with lock-screen countdown.
+- **More:** where-to-eat picker + spin wheel + two-person swipe, money with safe-to-spend + receipt
+  scan, music corner recorder, 3 mini-games, prank kit, month/season recaps, creature card,
+  rules ("remind me to stretch after every jog") and add-ons, place reminders.
+- **Siri/Shortcuts:** "Add to Ninth", "What's next", "Log a spend", "Start focus".
 
-**What to test:** follow *Phase 1a* in `docs/TESTING_ON_DEVICE.md`.
+**What to test:** follow the *Full app checklist* in `docs/TESTING_ON_DEVICE.md`.
 <!-- release-notes:end -->

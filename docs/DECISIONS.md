@@ -4,6 +4,49 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0018: What FlareStore signing grants (from the Phase 0 capability check)
+
+**Evidence.** Nines' capability check on build 0.2.0 (14), iPhone 15, iOS 27.2.1:
+memory limit ≈ 4.0 GB (increased-memory-limit granted), HealthKit entitlement OK, Live
+Activities enabled, on-device speech, Metal (Apple8), OCR, Face ID, iCloud signed in, background
+refresh — all OK. **App Group: not granted.**
+
+**Decision.**
+- Health features (Phase 4) are fully on. The 1.5B model has plenty of headroom.
+- Without an App Group, the home-screen widget can't read Ninth's data, and a share extension
+  couldn't hand captures to the app. So: the widget stays simple, and the rich glanceable
+  surface is **Live Activities** (data is passed directly by the app — next class, focus, jog,
+  with the creature sprite bundled in the extension). Capture from anywhere goes through **App
+  Intents** (Siri / Shortcuts / Action Button), which run in the app process.
+- Re-check if FlareStore's signing changes; the probe reports App Group on every new build.
+
+---
+
+## 2026-12-14 — ADR-0017: Building the whole app before polishing
+
+**Context.** Nines: "finalize the entire app and then we'll iron out the kinks".
+
+**Decision.** Phases 1b–9 were built in one pass (core services → screens), each layer
+green in CI with unit tests for all pure logic. Navigation became five tabs (Ninth, Brain,
+Uni, Body, More). CI now takes demo-data screenshots of every main screen and attaches them to
+each test release, so the UI can be reviewed and polished without a device.
+
+**Consequences.** Next sessions are polish + fixes driven by Nines' on-device feedback.
+
+---
+
+## 2026-12-14 — ADR-0016: Search, embeddings and weather
+
+- **Index:** GRDB/SQLite with FTS5 (porter) for keywords; incremental by file mtime, so edits
+  made in Obsidian are picked up on the next refresh.
+- **Semantic search:** Apple `NLEmbedding` sentence vectors (on-device, no download) stored per
+  ~400-char chunk; brute-force cosine is fine at personal-vault scale.
+- **Ask Ninth:** retrieval (keyword + meaning + recency) → top passages numbered in the prompt →
+  answer must cite `[n]`; without a model it shows the matching notes instead.
+- **Weather:** Open-Meteo (free, no key), behind `flag.weather`, used only for jog windows.
+
+---
+
 ## 2026-12-14 — ADR-0015: Automatic test releases
 
 **Context.** Getting the IPA from Actions artifacts on a phone means Safari, a zip and unzipping.
