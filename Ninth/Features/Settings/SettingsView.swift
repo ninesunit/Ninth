@@ -1,14 +1,35 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppContainer.self) private var container
     @AppStorage("debug.unlocked") private var debugUnlocked = false
     @State private var versionTaps = 0
 
     var body: some View {
         List {
             Section("Ninth") {
-                NavigationLink("Capability check") { ProbeView(isFirstRunOfBuild: false) }
+                NavigationLink { VaultSettingsView() } label: {
+                    LabeledContent("Vault", value: container.vault.displayName)
+                }
+                NavigationLink { CalendarSettingsView() } label: {
+                    LabeledContent("Calendar", value: container.calendar.statusText)
+                }
+                Toggle("Morning briefing at 8:00", isOn: Binding(
+                    get: { container.flags.isOn(.morningBriefing) },
+                    set: { on in
+                        container.flags.set(.morningBriefing, on)
+                        Task {
+                            if on { _ = await ReminderScheduler.ensurePermission(); await container.scheduleBriefing() }
+                        }
+                    }
+                ))
+            }
+
+            Section("Tools") {
+                NavigationLink("Inbox") { InboxView() }
+                NavigationLink("Coming up") { DueListView() }
                 NavigationLink("AI Lab") { ModelLabView() }
+                NavigationLink("Capability check") { ProbeView(isFirstRunOfBuild: false) }
                 NavigationLink("Report a bug") { BugReportView() }
             }
 

@@ -4,6 +4,65 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0014: Phase 1 build order and the on-phone vault
+
+**Decision.**
+- Phase 1 ships in two steps. **1a** (this PR): vault layer, capture → router → confirm card →
+  note + reminders, Inbox, starter + XP + evolution, Home, morning briefing, calendar + bridge.
+  **1b**: GRDB/SQLite index of the whole vault, LLM fallback for low-confidence routing (GBNF),
+  re-indexing on external edits. Until 1b, a light frontmatter scan of `Tasks/`, `Events/`,
+  `Uni/Deadlines/` and `Ninth/Inbox.md` drives Home.
+- Without a linked vault Ninth still works: notes go to `Documents/NinthVault` with the same layout
+  (zero-friction capture beats a setup step). Linking later can copy them across.
+- The morning briefing is template-written in 1a; the local model rewrites it in Phase 3.
+
+---
+
+## 2026-12-14 — ADR-0013: Calendar bridge accepted
+
+**Context.** Nines' assistant can read his email and write to Google Calendar.
+
+**Decision.** Events on a calendar named **Ninth** (name editable in Settings › Calendar) are
+imported once each as deadline notes (`source: calendar:Ninth`) with the reminder ladder.
+Imported event keys are remembered so nothing is imported twice. Feature-flagged
+(`flag.calendarBridge`).
+
+---
+
+## 2026-12-14 — ADR-0012: Starters and names
+
+**Context.** §15.1. Nines asked for made-up, Pokémon-style names.
+
+**Decision.** Three original lines, four stages each. Every name was checked against the full
+Pokémon species list (PokeAPI): none matches, none is within 2 letters of a real one.
+
+| Line | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Concept |
+|---|---|---|---|---|---|
+| Mind | Wickling | Lumoth | Inklume | Archivoth | study moth with a candle-wick antenna → lantern moth with book-page wings |
+| Body | Pebblit | Dashdillo | Strydillo | Bouldash | pebble-shelled armadillo → upright sprinter → boulder-armoured runner |
+| Spark | Fuzzlet | Riffolotl | Ampolotl | Hazelotl | fuzz-pedal axolotl → guitar-pick tail → cable gills → dreamy shoegaze haze |
+
+Evolution thresholds (total XP): 600, 2500, 8000. Data in `Ninth/Resources/Data/creatures.json`.
+Branch forms and secret forms come in Phase 5.
+
+---
+
+## 2026-12-14 — ADR-0011: One aesthetic, pixel creatures
+
+**Context.** §15.4. Nines: only the creatures are pixel art, but the same aesthetic throughout.
+
+**Decision.** Creatures: ~48 px native sprites, Long Distance's shared palette (35 colours incl.
+outline `#231a2e`), 1 px dark outline, nearest-neighbour scaling. UI: normal system fonts for
+readability, but the same palette, flat fills, 2 pt dark outlines and a hard offset "pixel" shadow
+on cards and buttons (`Theme.swift`, `.card()`, `PixelButtonStyle`). Light and dark mode both
+supported (not dark-only).
+
+Art pipeline: ForgeGUI render (style *Ninth creatures — minimalist pixel*) →
+`Assets-src/tools/pixelize.py --palette ninth` → asset catalog. Prompts in
+`Assets-src/creatures/README.md`.
+
+---
+
 ## 2026-12-14 — ADR-0010: Desktop pet = Long Distance (for the PC link, Phase 9)
 
 **Context.** CLAUDE.md §15.7. The desktop pet is `ninesunit/long-distance-app`: an Electron app
@@ -128,5 +187,5 @@ image tool) are not decided yet.
 Mind/Body/Spark gradient, system colours, and a generated "9" app icon. Everything visual
 goes through `Theme.swift` so the real look is a one-file change.
 
-**Open (ask Nines):** §15.1 starters, §15.4 UI vibe, §15.8 image tool.
+**Open (ask Nines):** none of §15.1–4 any more (ADR-0011/0012); §15.8 → ForgeGUI, Gemini as backup.
 (§15.2/15.3 → ADR-0008, §15.6 → ADR-0009, §15.7 → ADR-0010.)

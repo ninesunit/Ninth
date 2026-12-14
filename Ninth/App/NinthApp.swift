@@ -36,20 +36,41 @@ struct NinthApp: App {
 
 struct RootView: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showProbe = false
 
     var body: some View {
-        NavigationStack {
-            HomeView()
+        Group {
+            if container.creature.hasStarter {
+                NavigationStack { HomeView() }
+            } else {
+                StarterPickerView()
+            }
         }
         .sheet(isPresented: $showProbe) {
             NavigationStack { ProbeView(isFirstRunOfBuild: true) }
         }
+        .fullScreenCover(item: Binding(
+            get: { container.creature.pendingEvolution.map { EvolutionItem(evolution: $0) } },
+            set: { if $0 == nil { container.creature.pendingEvolution = nil } }
+        )) { item in
+            EvolutionView(evolution: item.evolution)
+        }
         .task {
+            await container.refresh()
             if container.flags.isOn(.autoProbeOnNewBuild) && container.probe.isNewBuild {
                 await container.probe.run(modelManager: container.models)
                 showProbe = true
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await container.refresh() } }
+            if phase == .background { Task { await container.scheduleBriefing() } }
+        }
     }
+}
+
+struct EvolutionItem: Identifiable {
+    var evolution: CreatureState.Evolution
+    var id: Date { evolution.date }
 }

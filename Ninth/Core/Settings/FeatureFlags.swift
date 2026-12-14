@@ -13,6 +13,8 @@ final class FeatureFlags {
         case liveActivities = "flag.liveActivities"
         case autoProbeOnNewBuild = "flag.autoProbeOnNewBuild"
         case unloadModelOnMemoryWarning = "flag.unloadModelOnMemoryWarning"
+        case morningBriefing = "flag.morningBriefing"
+        case calendarBridge = "flag.calendarBridge"
 
         var id: String { rawValue }
 
@@ -24,6 +26,8 @@ final class FeatureFlags {
             case .liveActivities: "Live Activities"
             case .autoProbeOnNewBuild: "Auto capability check on new build"
             case .unloadModelOnMemoryWarning: "Unload model on memory warning"
+            case .morningBriefing: "Morning briefing (8:00)"
+            case .calendarBridge: "Import deadlines from the Ninth calendar"
             }
         }
 

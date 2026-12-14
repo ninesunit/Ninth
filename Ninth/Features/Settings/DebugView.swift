@@ -42,7 +42,17 @@ struct DebugView: View {
             Section("Storage") {
                 LabeledContent("App Group", value: SharedStore.isAvailable ? "available" : "missing")
                 LabeledContent("Logs folder", value: "Files › On My iPhone › Ninth › Logs")
-                LabeledContent("Vault", value: "Phase 1")
+                LabeledContent("Vault", value: container.vault.statusSummary)
+                LabeledContent("Indexed items", value: "\(container.index.items.count) (\(container.index.openItems.count) open)")
+                LabeledContent("Inbox", value: "\(container.index.inbox.count)")
+            }
+
+            if let state = container.creature.state {
+                Section("Creature") {
+                    LabeledContent("Line / stage", value: "\(state.lineID) / \(state.stage)")
+                    LabeledContent("Total XP", value: "\(state.totalXP)")
+                    Button("+100 Mind XP (test evolution)") { container.creature.award([.mind: 100], reason: "debug") }
+                }
             }
 
             if let note = CrashBreadcrumbs.shared.previousSessionNote {

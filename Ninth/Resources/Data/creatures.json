@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "notes": "Evolution data for Ninth's creatures. Can be overridden from the vault (Ninth/Creature/creatures.json) in a later phase. Branch forms arrive in Phase 5.",
+  "stageXP": [
+    0,
+    600,
+    2500,
+    8000
+  ],
+  "lines": [
+    {
+      "id": "mind",
+      "theme": "Mind",
+      "blurb": "Planning, uni, learning. Glows brighter when you focus.",
+      "color": "purple",
+      "stages": [
+        {
+          "id": "wickling",
+          "name": "Wickling",
+          "stage": 1,
+          "sprite": "creature_wickling",
+          "dex": "A fuzzy moth chick with a candle-wick antenna. The flame flickers when you're about to forget something."
+        },
+        {
+          "id": "lumoth",
+          "name": "Lumoth",
+          "stage": 2,
+          "sprite": "creature_lumoth",
+          "dex": "Its wing spots light up one by one for every task you finish. Hates open tabs."
+        },
+        {
+          "id": "inklume",
+          "name": "Inklume",
+          "stage": 3,
+          "sprite": "creature_inklume",
+          "dex": "Ink-stained wings that scribble notes in the air. Never loses a deadline. Mostly."
+        },
+        {
+          "id": "archivoth",
+          "name": "Archivoth",
+          "stage": 4,
+          "sprite": "creature_archivoth",
+          "dex": "A great lantern moth whose wings read like book pages. Remembers every chapter you've lived."
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "theme": "Body",
+      "blurb": "Gym, jogging, movement, sleep. Gets stronger when you move.",
+      "color": "green",
+      "stages": [
+        {
+          "id": "pebblit",
+          "name": "Pebblit",
+          "stage": 1,
+          "sprite": "creature_pebblit",
+          "dex": "A pebble-shelled baby armadillo. Curls into a ball when it's lazy, which is often."
+        },
+        {
+          "id": "dashdillo",
+          "name": "Dashdillo",
+          "stage": 2,
+          "sprite": "creature_dashdillo",
+          "dex": "Rolls downhill at full speed, then pretends that counted as cardio."
+        },
+        {
+          "id": "strydillo",
+          "name": "Strydillo",
+          "stage": 3,
+          "sprite": "creature_strydillo",
+          "dex": "Runs upright now. Its shell stripes glow like track lanes after a good jog."
+        },
+        {
+          "id": "bouldash",
+          "name": "Bouldash",
+          "stage": 4,
+          "sprite": "creature_bouldash",
+          "dex": "Boulder-armoured and unstoppable once it gets going. Getting going is the hard part."
+        }
+      ]
+    },
+    {
+      "id": "spark",
+      "theme": "Spark",
+      "blurb": "Music, making things, fun, pranks. Crackles when you create.",
+      "color": "rose",
+      "stages": [
+        {
+          "id": "fuzzlet",
+          "name": "Fuzzlet",
+          "stage": 1,
+          "sprite": "creature_fuzzlet",
+          "dex": "A tiny axolotl whose frilly gills crackle like a fuzz pedal. Startles easily, then laughs."
+        },
+        {
+          "id": "riffolotl",
+          "name": "Riffolotl",
+          "stage": 2,
+          "sprite": "creature_riffolotl",
+          "dex": "Its tail is shaped like a guitar pick. Hums riffs it heard once and never forgets."
+        },
+        {
+          "id": "ampolotl",
+          "name": "Ampolotl",
+          "stage": 3,
+          "sprite": "creature_ampolotl",
+          "dex": "Gills like coiled cables, eyes like VU meters. Turns everything up to eleven."
+        },
+        {
+          "id": "hazelotl",
+          "name": "Hazelotl",
+          "stage": 4,
+          "sprite": "creature_hazelotl",
+          "dex": "Floats in a dreamy haze of reverb. Staring at its shoes is a whole genre."
+        }
+      ]
+    }
+  ]
+}
