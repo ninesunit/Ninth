@@ -1,4 +1,4 @@
-# Ninth — Plan & status
+# Nyx (formerly Ninth) — Plan & status
 
 > Updated at the end of every session. Phases come from CLAUDE.md §14.
 
@@ -10,6 +10,11 @@
 
 | Area | What's in | Status |
 |---|---|---|
+| **Nyx** | Rename, personality, female pixel avatar, Nyx app icon, talk mode, her voice (Colab → on-device), vault `Ninth/`→`Nyx/` | ✅ built — voice needs Nines to run the notebook once |
+| Train (Lyfta-style) | Anatomy body map, recovery %, weekly muscle heat map, calendar, routine detail, exercise guides with photos + steps | ✅ built |
+| Run (Strava-style) | Feed with maps, pace-coloured routes, km markers, heatmap, Strava routes from Health | ✅ built |
+| Eat | Food map with pixel pins, auto search, hidden gems | ✅ built |
+| Fixes | Folder picker (vault + uni), creator layout | ✅ built |
 | Updates | FlareStore source, in-app update check, vault backup of DB/settings/models (no re-download after reinstall) | ✅ built |
 | Hero (pixel life RPG) | Procedural pixel you, creator, levels, 4 skills, auto quests, 17 achievements, gear, level-up screen, new pixel app icon | ✅ built |
 | Train | Gym log (library, programs, PRs, rest timer, plates, CSV import), GPS run tracker (splits, PBs, voice, intervals), Health write | ✅ built |

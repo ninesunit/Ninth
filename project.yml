@@ -13,6 +13,8 @@ packages:
   GRDB:
     url: https://github.com/groue/GRDB.swift
     from: "7.12.0"
+  SherpaKit:
+    path: Packages/SherpaKit
 
 settings:
   base:
@@ -86,6 +88,7 @@ targets:
         embed: true
         codeSign: false
       - package: GRDB
+      - package: SherpaKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth

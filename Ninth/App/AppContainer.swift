@@ -26,6 +26,7 @@ final class AppContainer {
     let addons: AddonStore
     let library: AddonLibrary
     let modules = ModuleStore()
+    let voice = NyxVoice()
     let focus: FocusService
     let riffs: RiffRecorder
     let places: PlacesReminders
@@ -135,6 +136,7 @@ final class AppContainer {
         await life.reload()
         await addons.reload()
         await library.autoUpdateIfDue()
+        await voice.installFromVault(vault)
         await journal.refreshOnThisDay()
         await journal.refreshInsights()
         await journal.writeDailyRecapIfDue()

@@ -81,6 +81,19 @@ jobs:
             Vendor/llama.tag
           key: llama-${{ steps.llama.outputs.tag }}-${{ steps.llama.outputs.xcode }}-v2
 
+      - name: Restore sherpa-onnx (Nyx's voice engine)
+        id: sherpa-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            Packages/SherpaKit/Frameworks/sherpa-onnx.xcframework
+            Packages/SherpaKit/Frameworks/onnxruntime.xcframework
+          key: sherpa-1.13.8-ort-1.28.2-v1
+
+      - name: Fetch sherpa-onnx (cache miss only)
+        if: steps.sherpa-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-sherpa.sh
+
       - name: Generate Xcode project
         run: xcodegen generate
 

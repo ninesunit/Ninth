@@ -28,3 +28,10 @@ Ninth/Info.plist
 NinthWidgets/Info.plist
 Ninth/Entitlements/Ninth.entitlements
 NinthWidgets/NinthWidgets.entitlements
+
+# Voice recordings / trained voices never go in this public repo
+*.wav
+*.mp3
+*.m4a
+nyx-voice*.zip
+*.onnx

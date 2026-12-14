@@ -202,3 +202,33 @@ report (Settings › Report a bug) if anything breaks.
 2. Settings → Sound → volume slider; taps and tabs make little chiptune sounds.
 
 Send screenshots of anything weird + a bug report (Settings → Report a bug).
+
+
+## Nyx update
+
+### 1. Meet Nyx
+1. Update from the FlareStore source (the app is now called **Nyx**; your data stays).
+2. First open shows **Meet Nyx** → pick her hair, outfit, colours, accessories → **Say hi to Nyx**.
+3. Home: tap her (she says her own lines), tap **Talk** (bottom-right of her scene).
+4. Talk: hold the mic, say "What's due this week?" → she answers out loud. Hold again: "Remind me to buy a charger tomorrow" → she saves it.
+
+### 2. Folders
+1. Settings › Vault › **Link my Obsidian vault…** → in the picker go to **Obsidian**, tap **My vault** so you're inside it, tap **Open**.
+   (Tapping Open while still on "Obsidian" also works — Nyx finds the vault inside.)
+2. Uni → **Choose folder** → same thing with your trimester folder.
+
+### 3. Train
+1. Train › Gym: **Muscle recovery** ring + muscles, **View all**; **This week** body map; the calendar.
+2. Tap a routine → Lyfta-style page with muscles + exercises → tap an exercise → looping photos + steps.
+3. During a workout, tap an exercise's photo for its guide.
+4. Train › Run: activities show maps; open one → pace-coloured route with km markers, splits, pace + elevation charts.
+   Strava runs appear too if Health has their routes (Health › Sources › Strava › allow Workout Routes).
+
+### 4. Eat
+More › Eat: the map shows every spot (gold = saved, purple = hidden gem). Tap a pin → card → **Go**.
+
+### 5. Nyx's voice (one time, ~2–3 h of waiting)
+1. Settings › Voice › **Train her voice in Colab** (or open voice/Nyx_voice_training.ipynb from GitHub in Colab).
+2. Runtime › Change runtime type › **T4 GPU**, then Runtime › **Run all**; upload `Nyx_v4_datasets.zip` + the mp3s.
+3. When it finishes, step 6 plays a sample. Step 7 downloads `nyx-voice.zip`.
+4. Files app: move it into your vault › `Nyx/System/Voices/`. Open Nyx → Settings › Voice shows **Nyx's own voice** → **Say hi**.

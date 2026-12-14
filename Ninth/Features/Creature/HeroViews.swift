@@ -66,18 +66,29 @@ struct HeroScene: View {
 struct HeroCard: View {
     @Environment(AppContainer.self) private var container
     @State private var showSheet = false
+    @State private var showTalk = false
 
     var body: some View {
         let hero = container.creature
         let mood = hero.mood(hasDeadlineSoon: container.index.hasDeadlineSoon)
         VStack(spacing: 12) {
             LivingCreatureView(sprite: hero.spriteCode, lineID: "nyx", lineColor: Theme.purple, mood: mood, size: 120,
-                               externalLine: container.rules.pendingLine) {
-                hero.pet()
-            }
+                               externalLine: container.rules.pendingLine, onPet: { hero.pet() },
+                               onSay: { line in if container.voice.speakQuips { container.voice.speak(line) } })
             .frame(maxWidth: .infinity)
             .padding(.top, 30)
             .background(HeroScene())
+            .overlay(alignment: .bottomTrailing) {
+                Button { showTalk = true; SoundFX.shared.play(.open) } label: {
+                    Label("Talk", systemImage: "mic.fill").font(.caption.weight(.heavy)).foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Capsule().fill(Theme.purple))
+                        .overlay(Capsule().strokeBorder(Theme.black, lineWidth: 2))
+                }
+                .padding(8)
+                .padding(.bottom, 14)
+                .accessibilityLabel("Talk to Nyx")
+            }
             .overlay(alignment: .topLeading) {
                 Text("NYX").font(.caption.weight(.black)).tracking(2).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 3)
@@ -108,6 +119,7 @@ struct HeroCard: View {
         }
         .card(tint: Theme.gold)
         .sheet(isPresented: $showSheet) { NavigationStack { HeroSheet() } }
+        .sheet(isPresented: $showTalk) { TalkToNyxView().presentationDetents([.large]) }
     }
 }
 

@@ -231,7 +231,7 @@ final class RunTracker: NSObject, CLLocationManagerDelegate {
         guard voiceCues else { return }
         let u = AVSpeechUtterance(string: text)
         u.rate = 0.52
-        u.voice = AVSpeechSynthesisVoice(language: "en-GB")
+        u.voice = NyxVoice.bestSystemVoice()
         speech.speak(u)
     }
 

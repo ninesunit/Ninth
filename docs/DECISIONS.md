@@ -4,6 +4,38 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0025: Ninth becomes Nyx (Jarvis-style assistant with her own voice)
+
+**Context.** Nines revived his old project **Nyx** (old name Niki): "a jarvis on my phone" with its own
+local AI and its own trained voice, a female avatar, same features. He confirmed the voice clips come from
+a real person who agreed, chose **friendly, not flirty**, **Nyx on Home while he levels up**, and a **free
+Colab notebook** for voice training.
+
+**Decision.**
+- App name **Nyx** everywhere a person sees it (display name, all strings, notifications, Siri, FlareStore source).
+  Bundle id, Xcode target and repo stay `ninth` so updates install over the old app and data is kept.
+- Vault folder `Ninth/` is moved to `Nyx/` once (coordinated move, never merged or overwritten).
+- Nyx's personality: playful, warm, curious, cosmic/cozy metaphors, "quick, clear, no fluff"; never flirty.
+  Her idle/poke lines are her own dataset lines (friendly subset).
+- Avatar: procedural pixel Nyx (6 hair styles, 3 outfits, colours, accessories); RPG progress stays Nines'.
+- Voice: Piper (VITS) fine-tuned in Colab on her clips (+ Whisper-split extra recordings), run on-device by
+  sherpa-onnx; installs itself from `Nyx/System/Voices/*.zip`. Fallback: best female iOS voice.
+  Voice audio and trained voices never go in the public repo.
+- Talk mode: hold-to-talk on Home → on-device speech recognition → capture (tasks, deadlines, spends…) or
+  Ask (questions) → answer spoken aloud.
+
+---
+
+## 2026-12-14 — ADR-0026: Lyfta/Strava-style visuals with open assets
+
+**Decision.** Muscle maps use MIT-licensed body outlines (react-native-body-highlighter) recoloured in Nyx's
+palette; exercise guides use public-domain photos + steps from free-exercise-db for all 93 exercises (Lyfta's own
+art is proprietary). Muscle recovery = per-set fatigue fading linearly over 30–56 h by muscle group. Runs get a
+Strava-style feed, pace-coloured routes with km markers, a heatmap, and routes of Strava runs read from Apple
+Health. Eat gets a map with pixel pins.
+
+---
+
 ## 2026-12-14 — ADR-0024: Modules + add-on store
 
 **Context.** Nines wants Ninth "very modular" and to change it often without sideloading.

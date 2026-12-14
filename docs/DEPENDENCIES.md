@@ -31,3 +31,18 @@ Semantic search uses Apple's on-device `NLEmbedding` (no extra model download).
    `include/llama.h` for the new tag. (At `b13209`, `llama_decode` / `llama_batch_get_one`
    are deprecated in favour of `llama_process` + `llama_batch_ext_*`; still working, so
    Phase 0 uses them. Migrate when they're removed.)
+
+## sherpa-onnx 1.13.8 + onnxruntime 1.28.2 (Nyx's voice)
+
+- **What:** on-device neural text-to-speech (Piper/VITS models) — runs Nyx's trained voice offline.
+- **How:** prebuilt static iOS xcframeworks, downloaded by `scripts/fetch-sherpa.sh` (SHA-256 pinned, same as
+  upstream's Package.swift), wrapped by the local package `Packages/SherpaKit` (upstream `SherpaOnnx.swift`, Swift 5 mode).
+- **Licences:** sherpa-onnx Apache-2.0, onnxruntime MIT, espeak-ng data GPL-3.0 (shipped only inside the user's own
+  voice zip, not the app).
+- **Why not SPM from GitHub:** the sherpa-onnx repo is huge to clone in CI; the binary zips are small and cacheable.
+- **Fallback:** without her voice installed, `AVSpeechSynthesizer` with the best female iOS voice.
+
+## Bundled data (no code)
+
+- Anatomy outlines: react-native-body-highlighter 3.2.0 (MIT) — see `Assets-src/anatomy/`.
+- Exercise photos + instructions: free-exercise-db (public domain) — see `Assets-src/exercise-guides/`.

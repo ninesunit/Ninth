@@ -74,6 +74,12 @@ struct AskNinthView: View {
         container.ask.ask(q)
         text = ""
         container.creature.award([.bond: 1], reason: "asked Nyx")
+        guard container.voice.speakAnswers else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            while container.ask.isThinking { try? await Task.sleep(for: .milliseconds(200)) }
+            if let answer = container.ask.messages.last?.text, !answer.isEmpty { container.voice.speak(answer) }
+        }
     }
 }
 

@@ -23,7 +23,7 @@ final class BugReportTests: XCTestCase {
 
     func testContainsKeySections() {
         let md = makeReport().markdown()
-        XCTAssertTrue(md.hasPrefix("# Ninth bug report"))
+        XCTAssertTrue(md.hasPrefix("# Nyx bug report"))
         XCTAssertTrue(md.contains("0.1.0 (7) · abc1234"))
         XCTAssertTrue(md.contains("iPhone 15"))
         XCTAssertTrue(md.contains("## What happened\n\nIt broke"))

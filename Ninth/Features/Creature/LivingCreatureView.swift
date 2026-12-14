@@ -13,6 +13,8 @@ struct LivingCreatureView: View {
     var externalLine: String? = nil
     /// Called when Nines pets it (long press). Used for Bond XP.
     var onPet: (() -> Void)? = nil
+    /// Called with every line she says (Home uses it to speak them in Nyx's voice).
+    var onSay: ((String) -> Void)? = nil
 
     @State private var start = Date()
     @State private var behaviour: Behaviour = .none
@@ -174,6 +176,7 @@ struct LivingCreatureView: View {
     }
 
     private func say(_ text: String) {
+        onSay?(text)
         withAnimation(.spring(duration: 0.35, bounce: 0.4)) {
             bubble = text
             bubbleStart = Date()

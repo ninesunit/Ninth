@@ -36,6 +36,12 @@ struct SettingsView: View {
                 Text("Nyx writes these itself from your calendar, deadlines and day.").font(.caption).foregroundStyle(.secondary)
             }
 
+            Section("Voice") {
+                NavigationLink { VoiceSettingsView() } label: {
+                    LabeledContent("Nyx's voice", value: container.voice.engine == .nyx ? "Her own" : "iOS voice")
+                }
+            }
+
             Section("Sound") {
                 Toggle("Sound effects", isOn: Binding(get: { container.flags.isOn(.sounds) }, set: { container.flags.set(.sounds, $0); if $0 { SoundFX.shared.play(.success) } }))
                 if container.flags.isOn(.sounds) {
