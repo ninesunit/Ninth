@@ -27,6 +27,9 @@ final class AppContainer {
     let riffs: RiffRecorder
     let places: PlacesReminders
 
+    /// One container for the app and its intents (Siri/Shortcuts run in the app process).
+    static let shared = AppContainer()
+
     private(set) var isRefreshing = false
     private(set) var lastRefresh: Date?
 

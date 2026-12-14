@@ -9,6 +9,8 @@ struct LivingCreatureView: View {
     var lineColor: Color
     var mood: CreatureMood
     var size: CGFloat = 170
+    /// A line to say as soon as it changes (e.g. from a rule).
+    var externalLine: String? = nil
     /// Called when Nines pets it (long press). Used for Bond XP.
     var onPet: (() -> Void)? = nil
 
@@ -52,6 +54,7 @@ struct LivingCreatureView: View {
         .onTapGesture { tapped() }
         .onLongPressGesture(minimumDuration: 0.45) { petted() }
         .task(id: mood) { await idleLoop() }
+        .onChange(of: externalLine) { _, line in if let line { say(line) } }
         .accessibilityElement()
         .accessibilityLabel("Your creature. \(mood.line)")
         .accessibilityHint("Tap to poke it, press and hold to pet it.")

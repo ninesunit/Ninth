@@ -168,6 +168,7 @@ final class BodyStore {
     struct JogWindow: Equatable { var start: Date; var tempC: Double; var rainChance: Int; var reason: String }
 
     func refreshJogWindow() async {
+        guard flags.isOn(.weather) else { jogWindow = nil; return }
         guard let forecast = await Weather.hourly() else { jogWindow = nil; return }
         let busy = calendar.upcoming.map { ($0.start, $0.end) }
         jogWindow = BodyMath.bestJogWindow(forecast: forecast, busy: busy, now: Date())

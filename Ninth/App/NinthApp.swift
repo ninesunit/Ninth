@@ -9,7 +9,7 @@ struct NinthApp: App {
     init() {
         CrashBreadcrumbs.shared.start()
         Log.notice("Launch \(BuildInfo.current.display) on \(BuildInfo.current.deviceName) \(BuildInfo.current.systemVersion)", category: "app")
-        _container = State(initialValue: AppContainer())
+        _container = State(initialValue: AppContainer.shared)
     }
 
     var body: some Scene {
@@ -39,13 +39,19 @@ struct RootView: View {
     @Environment(AppContainer.self) private var container
     @Environment(\.scenePhase) private var scenePhase
     @State private var showProbe = false
+    @State private var locked = false
 
     var body: some View {
         Group {
             if container.creature.hasStarter {
-                NavigationStack { HomeView() }
+                MainTabView()
             } else {
                 StarterPickerView()
+            }
+        }
+        .overlay {
+            if locked {
+                LockScreen { locked = false }
             }
         }
         .sheet(isPresented: $showProbe) {
@@ -58,7 +64,8 @@ struct RootView: View {
             EvolutionView(evolution: item.evolution)
         }
         .task {
-            await container.refresh()
+            locked = container.flags.isOn(.appLock)
+            await container.refresh(force: true)
             if container.flags.isOn(.autoProbeOnNewBuild) && container.probe.isNewBuild {
                 await container.probe.run(modelManager: container.models)
                 showProbe = true
@@ -66,8 +73,28 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await container.refresh() } }
-            if phase == .background { Task { await container.scheduleBriefing() } }
+            if phase == .background {
+                if container.flags.isOn(.appLock) { locked = true }
+                Task { await container.scheduleBriefing() }
+            }
         }
+    }
+}
+
+/// Face ID app lock (optional, Settings › Privacy).
+struct LockScreen: View {
+    var unlocked: () -> Void
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "lock.fill").font(.system(size: 44))
+            Text("Ninth is locked").font(.title2.bold())
+            Button("Unlock") { Task { if await PrivacyLock.authenticate(reason: "Unlock Ninth") { unlocked() } } }
+                .buttonStyle(PixelButtonStyle())
+                .frame(width: 200)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.ultraThickMaterial)
+        .task { if await PrivacyLock.authenticate(reason: "Unlock Ninth") { unlocked() } }
     }
 }
 

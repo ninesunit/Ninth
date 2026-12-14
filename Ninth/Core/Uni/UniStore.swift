@@ -204,9 +204,10 @@ final class UniStore {
             let key = e.calendarItemIdentifier + "@\(Int(e.startDate.timeIntervalSince1970))"
             newRecords.append(AttendanceRecord(eventKey: key, subjectCode: s.code, title: title, start: e.startDate, attended: true))
         }
+        let records = newRecords
         let inserted: Int = (try? await db.writer.write { db in
             var n = 0
-            for r in newRecords where try !AttendanceRecord.exists(db, key: r.eventKey) {
+            for r in records where try !AttendanceRecord.exists(db, key: r.eventKey) {
                 try r.insert(db)
                 n += 1
             }
@@ -220,9 +221,10 @@ final class UniStore {
     }
 
     func setAttended(_ record: AttendanceRecord, _ attended: Bool) async {
-        var r = record
-        r.attended = attended
-        r.confirmed = true
+        var changed = record
+        changed.attended = attended
+        changed.confirmed = true
+        let r = changed
         _ = try? await db.writer.write { db in try r.update(db) }
         await reload()
     }
@@ -296,8 +298,9 @@ final class UniStore {
 
     func grade(_ card: Flashcard, quality: Int) async {
         let r = UniMath.review(interval: card.interval, ease: card.ease, reps: card.reps, quality: quality, now: Date())
-        var c = card
-        c.interval = r.interval; c.ease = r.ease; c.reps = r.reps; c.due = r.due
+        var updated = card
+        updated.interval = r.interval; updated.ease = r.ease; updated.reps = r.reps; updated.due = r.due
+        let c = updated
         _ = try? await db.writer.write { db in try c.update(db) }
         if quality > 0 { creature.award([.mind: 1], reason: "flashcard") }
         await reload()

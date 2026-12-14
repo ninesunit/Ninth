@@ -25,6 +25,14 @@ struct SettingsView: View {
                 ))
             }
 
+            Section("Privacy") {
+                ForEach([FeatureFlags.Flag.appLock, .faceIDPrivate, .weather]) { flag in
+                    Toggle(flag.title, isOn: Binding(get: { container.flags.isOn(flag) }, set: { container.flags.set(flag, $0) }))
+                }
+                Text("Everything stays on your phone and in your own iCloud vault. The only network calls: the AI model download and (if on) the weather.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section("Tools") {
                 NavigationLink("Inbox") { InboxView() }
                 NavigationLink("Coming up") { DueListView() }

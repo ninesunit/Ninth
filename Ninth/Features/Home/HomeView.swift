@@ -56,7 +56,8 @@ struct HomeView: View {
             let color = Theme.lineColor(line.color)
             let mood = creature.mood(hasDeadlineSoon: container.index.hasDeadlineSoon)
             VStack(spacing: 12) {
-                LivingCreatureView(sprite: stage.sprite, lineID: line.id, lineColor: color, mood: mood, size: 150) {
+                LivingCreatureView(sprite: stage.sprite, lineID: line.id, lineColor: color, mood: mood, size: 150,
+                                   externalLine: container.rules.pendingLine) {
                     creature.pet()
                 }
                 .frame(maxWidth: .infinity)
@@ -173,11 +174,11 @@ struct HomeView: View {
             NavigationLink { DueListView() } label: {
                 QuickAction(symbol: "flag.checkered", title: "Due", badge: container.index.dueSoon(within: 7).count)
             }
-            NavigationLink { ModelLabView() } label: {
-                QuickAction(symbol: "brain", title: "Ask", badge: 0)
+            NavigationLink { AskNinthView() } label: {
+                QuickAction(symbol: "bubble.left.and.text.bubble.right", title: "Ask", badge: 0)
             }
-            NavigationLink { BugReportView() } label: {
-                QuickAction(symbol: "ladybug", title: "Bug", badge: 0)
+            NavigationLink { FocusView() } label: {
+                QuickAction(symbol: "timer", title: container.focus.running == nil ? "Focus" : "Focusing", badge: 0)
             }
         }
         .buttonStyle(.plain)

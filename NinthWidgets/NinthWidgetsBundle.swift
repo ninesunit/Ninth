@@ -6,5 +6,6 @@ struct NinthWidgetsBundle: WidgetBundle {
     var body: some Widget {
         NinthHelloWidget()
         ProbeLiveActivity()
+        NinthLiveActivity()
     }
 }

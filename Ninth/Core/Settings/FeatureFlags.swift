@@ -15,6 +15,9 @@ final class FeatureFlags {
         case unloadModelOnMemoryWarning = "flag.unloadModelOnMemoryWarning"
         case morningBriefing = "flag.morningBriefing"
         case calendarBridge = "flag.calendarBridge"
+        case faceIDPrivate = "flag.faceIDPrivate"
+        case appLock = "flag.appLock"
+        case weather = "flag.weather"
 
         var id: String { rawValue }
 
@@ -28,10 +31,18 @@ final class FeatureFlags {
             case .unloadModelOnMemoryWarning: "Unload model on memory warning"
             case .morningBriefing: "Morning briefing (8:00)"
             case .calendarBridge: "Import deadlines from the Ninth calendar"
+            case .faceIDPrivate: "Face ID for weight, journal and money"
+            case .appLock: "Face ID to open Ninth"
+            case .weather: "Weather for jog windows (Open-Meteo)"
             }
         }
 
-        var defaultValue: Bool { true }
+        var defaultValue: Bool {
+            switch self {
+            case .faceIDPrivate, .appLock: false
+            default: true
+            }
+        }
     }
 
     private let defaults: UserDefaults
