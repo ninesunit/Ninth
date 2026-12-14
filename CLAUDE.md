@@ -159,6 +159,9 @@ Its long-term memory is an **Obsidian vault in iCloud Drive** (plain Markdown), 
 - Ninth can be **ambient** (widget lines, notifications, reactions) or **conversational** (Ask Ninth chat).
 
 ### 6.2 The creature
+
+> **Superseded (ADR-0022):** the creature is now a **pixel life RPG where Nines is the hero** — procedural pixel avatar, levels, skills (Study/Fitness/Craft/Spirit = the old Mind/Body/Spark/Bond XP), auto-tracked quests, achievements and gear. The XP sources in §6.3 still apply. The text below is kept for history.
+
 - On first launch Nines picks **1 of 3 original starters** (working names/themes — final names and designs TBD, see §15):
   - **Mind** — planning, uni, learning
   - **Body** — gym, jogging, movement, sleep
@@ -320,6 +323,9 @@ Its long-term memory is an **Obsidian vault in iCloud Drive** (plain Markdown), 
 
 ## 9. Self-evolution (three levels)
 
+> Features are **modules** (tab / More / hidden, Home cards reorderable) and add-ons install + auto-update from `addons-library/index.json` via the in-app add-on store (ADR-0024). Regenerate the index with `scripts/build-addons-index.py` whenever you add or bump an add-on.
+
+
 1. **Rules & routines (LLM-written):** Nines says "remind me to stretch after every jog" → Ninth writes a structured rule into `Ninth/Brain/Rules.md` (human-readable Markdown with a fenced YAML block). A rule engine evaluates triggers (time, calendar, health event, capture type, location, creature event) → actions (notify, create task, award XP, run add-on, say line).
 2. **Add-ons (no reinstall):** JavaScript files in `Ninth/Addons/<name>/` with `manifest.json` (name, version, permissions, entry points). Run in **JavaScriptCore** with a **capability-based, permissioned API** (`ninth.notes.query`, `ninth.notify`, `ninth.ui.card(...)` rendering a small declarative UI schema, `ninth.ai.complete`, `ninth.creature.xp`, storage). No network, no file access outside the API, time/memory limits, user approval on first run and on permission changes. Nines asks Claude (you) for an add-on → you write it into `addons-library/` in the repo and he copies it to the vault (or you document how).
 3. **Native features:** require code changes → normal Claude Code → CI → FlareStore loop.
@@ -351,7 +357,7 @@ The local LLM must **not** generate executable add-on code on-device (too unreli
 
 ## 12. Privacy & safety
 
-- Everything local + his own iCloud. No analytics, no telemetry, no network calls except: model download, optional weather API, iCloud (system).
+- Everything local + his own iCloud. No analytics, no telemetry, no network calls except: model download, optional weather API, iCloud (system), the update/add-on check against this GitHub repo, and the Eat food finder (Apple Maps, OpenStreetMap Overpass, optionally Google Places with Nines' own Keychain-stored key — ADR-0023).
 - Optional **Face ID lock** for the app and for sensitive sections (Body weight, Journal, Money).
 - Pranks are purely local visuals and always exit with a clear gesture.
 - Health language: supportive, no shaming, no extreme diet advice.
