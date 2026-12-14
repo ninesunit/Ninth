@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "addons": [
+    {
+      "id": "deadline-countdown",
+      "name": "Deadline countdown",
+      "version": "1.0.0",
+      "description": "Shows your next 5 open deadlines with days left.",
+      "permissions": [
+        "notes"
+      ],
+      "files": [
+        "main.js",
+        "manifest.json"
+      ]
+    },
+    {
+      "id": "water-tracker",
+      "name": "Water tracker",
+      "version": "1.0.0",
+      "description": "Tap a button for every glass of water. Resets daily. +1 Bond per 4 glasses.",
+      "permissions": [
+        "storage",
+        "creature"
+      ],
+      "files": [
+        "main.js",
+        "manifest.json"
+      ]
+    }
+  ]
+}

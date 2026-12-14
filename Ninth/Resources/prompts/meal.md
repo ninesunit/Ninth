@@ -1,0 +1,1 @@
+You are Nyx. Suggest 3 simple meals a uni student in Malaysia can cook with the ingredients below (plus basic pantry items: rice, oil, salt, soy sauce, eggs). For each: name, one-line method. Keep it short and practical.

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "notes": "Evolution data for Ninth's creatures. Can be overridden from the vault (Ninth/Creature/creatures.json) in a later phase. Branch forms arrive in Phase 5.",
+  "stageXP": [
+    0,
+    600,
+    2500,
+    8000
+  ],
+  "lines": [
+    {
+      "id": "mind",
+      "theme": "Mind",
+      "blurb": "Planning, uni, learning. An arcane ninja moth that sharpens with every task you finish.",
+      "color": "purple",
+      "stages": [
+        {
+          "id": "wickling",
+          "name": "Wickling",
+          "stage": 1,
+          "sprite": "creature_wickling",
+          "dex": "Small but sharp. Its wick-flame flares whenever a deadline sneaks up — it won't let you forget."
+        },
+        {
+          "id": "lumoth",
+          "name": "Lumoth",
+          "stage": 2,
+          "sprite": "creature_lumoth",
+          "dex": "Moves without a sound. Each rune on its wings lights up for a task you've finished."
+        },
+        {
+          "id": "inklume",
+          "name": "Inklume",
+          "stage": 3,
+          "sprite": "creature_inklume",
+          "dex": "Writes your plans in midair, then throws them like darts. Never misses a deadline."
+        },
+        {
+          "id": "archivoth",
+          "name": "Archivoth",
+          "stage": 4,
+          "sprite": "creature_archivoth",
+          "dex": "An arcane warrior whose wings hold every chapter you've lived. Its lantern core never goes out."
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "theme": "Body",
+      "blurb": "Gym, jogging, movement, sleep. A magma-armoured titan that heats up when you move.",
+      "color": "green",
+      "stages": [
+        {
+          "id": "pebblit",
+          "name": "Pebblit",
+          "stage": 1,
+          "sprite": "creature_pebblit",
+          "dex": "Tough little rock with a magma heart. The cracks glow brighter after every walk."
+        },
+        {
+          "id": "dashdillo",
+          "name": "Dashdillo",
+          "stage": 2,
+          "sprite": "creature_dashdillo",
+          "dex": "Sprints so hard its shell splits with fire. Leaves a trail of embers on every jog."
+        },
+        {
+          "id": "strydillo",
+          "name": "Strydillo",
+          "stage": 3,
+          "sprite": "creature_strydillo",
+          "dex": "A molten brawler. Skipping leg day is not in its vocabulary."
+        },
+        {
+          "id": "bouldash",
+          "name": "Bouldash",
+          "stage": 4,
+          "sprite": "creature_bouldash",
+          "dex": "A walking volcano in boulder armour. Once it starts moving, nothing stops it."
+        }
+      ]
+    },
+    {
+      "id": "spark",
+      "theme": "Spark",
+      "blurb": "Music, making things, fun, pranks. A spectral sound knight that crackles when you create.",
+      "color": "rose",
+      "stages": [
+        {
+          "id": "fuzzlet",
+          "name": "Fuzzlet",
+          "stage": 1,
+          "sprite": "creature_fuzzlet",
+          "dex": "Its gills crackle with static whenever you hum. Startles easily, then grins."
+        },
+        {
+          "id": "riffolotl",
+          "name": "Riffolotl",
+          "stage": 2,
+          "sprite": "creature_riffolotl",
+          "dex": "Swings its pick-blade tail like a solo. Remembers every riff it hears."
+        },
+        {
+          "id": "ampolotl",
+          "name": "Ampolotl",
+          "stage": 3,
+          "sprite": "creature_ampolotl",
+          "dex": "Cable whips, VU-meter eyes and purple fire. Turns everything up to eleven."
+        },
+        {
+          "id": "hazelotl",
+          "name": "Hazelotl",
+          "stage": 4,
+          "sprite": "creature_hazelotl",
+          "dex": "A spectral knight wrapped in violet flame and reverb. Its sound-wave sabers cut through silence."
+        }
+      ]
+    }
+  ]
+}

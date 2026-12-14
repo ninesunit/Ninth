@@ -55,18 +55,46 @@ final class ModelManager {
     // MARK: - Files
 
     /// GGUFs in Application Support/Models plus any dropped into Documents via the Files app.
+    /// The vault's Ninth/System/Models folder when a vault is linked (set by AppContainer).
+    /// Models there survive reinstalls, so they're never downloaded twice.
+    var vaultModelsDir: URL? {
+        didSet { refreshInstalled() }
+    }
+
     func refreshInstalled() {
         let fm = FileManager.default
         var urls: [URL] = []
-        for dir in [Paths.models, Paths.documents] {
+        for dir in [vaultModelsDir, Paths.models, Paths.documents].compactMap({ $0 }) {
             let items = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-            urls += items.filter { $0.pathExtension.lowercased() == "gguf" }
+            urls += items.filter { $0.pathExtension.lowercased() == "gguf" && !urls.map(\.lastPathComponent).contains($0.lastPathComponent) }
         }
         installedFiles = urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
-    func isInstalled(_ spec: ModelSpec) -> Bool {
-        FileManager.default.fileExists(atPath: spec.localURL.path)
+    func installedURL(_ spec: ModelSpec) -> URL? {
+        installedFiles.first { $0.lastPathComponent == spec.fileName }
+    }
+
+    func isInstalled(_ spec: ModelSpec) -> Bool { installedURL(spec) != nil }
+
+    /// Moves app-local models into the vault (once), so a reinstall doesn't need a re-download.
+    func moveModelsToVault() async {
+        guard let dir = vaultModelsDir, !isBusy else { return }
+        let fm = FileManager.default
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        for url in (try? fm.contentsOfDirectory(at: Paths.models, includingPropertiesForKeys: nil)) ?? [] where url.pathExtension.lowercased() == "gguf" {
+            let dest = dir.appendingPathComponent(url.lastPathComponent)
+            if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: url); continue }
+            let moved: Bool = await Task.detached(priority: .utility) {
+                do {
+                    try FileManager.default.copyItem(at: url, to: dest)
+                    try FileManager.default.removeItem(at: url)
+                    return true
+                } catch { return false }
+            }.value
+            Log.notice(moved ? "Moved \(url.lastPathComponent) into the vault" : "Couldn't move \(url.lastPathComponent) to the vault", category: "model")
+        }
+        refreshInstalled()
     }
 
     func delete(_ url: URL) {
@@ -183,7 +211,7 @@ final class ModelManager {
     // MARK: - Generate
 
     static let benchmarkMessages: [ChatMessage] = [
-        ChatMessage(role: .system, content: "You are Ninth, the second self of a uni student called Nines in Malaysia. You talk casually, a bit cheeky, warm, never corporate. Keep answers short."),
+        ChatMessage(role: .system, content: "You are Nyx, the playful, warm on-device AI assistant of Nines, a uni student in Malaysia. Friendly, never flirty, never corporate. Keep answers short."),
         ChatMessage(role: .user, content: "Introduce yourself in two sentences, then give me one tiny thing to do today."),
     ]
 
@@ -221,6 +249,47 @@ final class ModelManager {
         }
     }
 
+    // MARK: - Using the model from features
+
+    /// The model file to use: the selected catalog model if downloaded, else any installed GGUF.
+    var preferredModelURL: URL? {
+        installedURL(selectedSpec) ?? installedFiles.first
+    }
+
+    var hasModel: Bool { preferredModelURL != nil }
+
+    /// Loads the model if it's downloaded but not loaded. Returns whether it's ready.
+    func ensureLoaded() async -> Bool {
+        if loadedInfo != nil { return true }
+        guard flags.isOn(.localLLM), let url = preferredModelURL else { return false }
+        if case .loading = state {
+            while case .loading = state { try? await Task.sleep(for: .milliseconds(200)) }
+            return loadedInfo != nil
+        }
+        load(url: url)
+        while case .loading = state { try? await Task.sleep(for: .milliseconds(200)) }
+        return loadedInfo != nil
+    }
+
+    /// One-shot completion (no UI state), e.g. routing, briefings, flashcards.
+    func complete(_ messages: [ChatMessage], maxTokens: Int = 200, temperature: Float = 0.4, grammar: String? = nil) async -> String? {
+        guard await ensureLoaded() else { return nil }
+        var options = GenerationOptions()
+        options.maxTokens = maxTokens
+        options.temperature = temperature
+        options.grammar = grammar
+        var out = ""
+        do {
+            for try await event in engine.generate(messages: messages, options: options) {
+                if case .token(let t) = event { out += t }
+            }
+            return out
+        } catch {
+            Log.error("Completion failed: \(error.localizedDescription)", category: "ai")
+            return nil
+        }
+    }
+
     // MARK: - Status text (debug screen + bug reports)
 
     var statusSummary: String {
@@ -246,6 +315,9 @@ final class ModelManager {
         downloader = nil
         setIdleTimerDisabled(false)
         refreshInstalled()
+        if newState == .idle, vaultModelsDir != nil, loadedInfo == nil {
+            Task { await moveModelsToVault() }
+        }
     }
 
     private func setIdleTimerDisabled(_ disabled: Bool) {

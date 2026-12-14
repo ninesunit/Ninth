@@ -8,6 +8,8 @@ struct HelloEntry: TimelineEntry {
     let appGroupAvailable: Bool
     let lastAppOpen: Date?
     let probeSummary: String?
+    var creatureName: String? = nil
+    var nextUp: String? = nil
 }
 
 struct HelloProvider: TimelineProvider {
@@ -31,7 +33,9 @@ struct HelloProvider: TimelineProvider {
             date: Date(),
             appGroupAvailable: defaults != nil,
             lastAppOpen: defaults?.object(forKey: SharedStore.Key.lastAppOpen) as? Date,
-            probeSummary: defaults?.string(forKey: SharedStore.Key.probeSummary)
+            probeSummary: defaults?.string(forKey: SharedStore.Key.probeSummary),
+            creatureName: defaults?.string(forKey: SharedStore.Key.creatureName),
+            nextUp: defaults?.string(forKey: SharedStore.Key.nextUp)
         )
     }
 }
@@ -45,10 +49,14 @@ struct HelloWidgetView: View {
             HStack(spacing: 6) {
                 Image(systemName: "oval.portrait.fill")
                     .foregroundStyle(LinearGradient(colors: [.blue, .green, .orange], startPoint: .topLeading, endPoint: .bottomTrailing))
-                Text("Ninth").font(.headline)
+                Text(entry.creatureName ?? "Nyx").font(.headline).lineLimit(1)
             }
-            Text("Still an egg 🥚")
-                .font(.subheadline)
+            if let next = entry.nextUp {
+                Text(next).font(.subheadline.weight(.semibold)).lineLimit(family == .systemSmall ? 3 : 2)
+            } else {
+                Text(entry.creatureName == nil ? "Still an egg 🥚" : "Nothing coming up")
+                    .font(.subheadline)
+            }
             Spacer(minLength: 0)
             if entry.appGroupAvailable {
                 if let open = entry.lastAppOpen {
@@ -59,7 +67,7 @@ struct HelloWidgetView: View {
                     Text(summary).font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
-                Text("No App Group — can't read Ninth's data")
+                Text("No App Group — can't read Nyx's data")
                     .font(.caption2).foregroundStyle(.orange)
             }
         }
@@ -73,8 +81,8 @@ struct NinthHelloWidget: Widget {
         StaticConfiguration(kind: "NinthHello", provider: HelloProvider()) { entry in
             HelloWidgetView(entry: entry)
         }
-        .configurationDisplayName("Ninth")
-        .description("Your Ninth, on the home screen.")
+        .configurationDisplayName("Nyx")
+        .description("Your Nyx, on the home screen.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -1,46 +1,44 @@
-# Ninth — Plan & status
+# Nyx (formerly Ninth) — Plan & status
 
 > Updated at the end of every session. Phases come from CLAUDE.md §14.
 
 ## Current status
 
-**Phase 0 — Pipeline & probes: built and green in CI; waiting on Nines' on-device test.**
+**0.2.x "automate everything" update, CI-built.** Branch `claude/adoring-cray-qyj5uo`, draft PR into
+`main`. Every green build is a test release and appears in FlareStore through the source
+(`https://github.com/ninesunit/Ninth/releases/download/source/apps.json`).
 
-| Item | Status |
-|---|---|
-| XcodeGen project (`project.yml`): app + widget extension + unit tests | ✅ written |
-| CI: llama.cpp built from source (device + simulator), cached by tag | ✅ written |
-| CI: unit tests on iOS Simulator | ✅ written |
-| CI: unsigned archive → ad-hoc-signed IPA (+ `-nowidgets` fallback IPA) | ✅ written |
-| Release workflow on `v*` tags → GitHub Release with IPA | ✅ written |
-| Hello Home screen (placeholder egg, greeting, build status) | ✅ written |
-| Capability probe (auto on each new build) | ✅ written |
-| Hidden debug screen (Settings › tap Version 7×) | ✅ written |
-| Bug report → clipboard + `Files › Ninth › Logs` | ✅ written |
-| Rolling file log + crash breadcrumbs + MetricKit crash reports | ✅ written |
-| AI Lab: download / import GGUF, SHA256 check, load, run, tokens/sec, RAM | ✅ written |
-| Widget (small/medium) + test Live Activity | ✅ written |
-| Pin model SHA256s in `ModelCatalog.swift` (from *Model hashes* workflow) | ✅ done |
-| First green CI run (20 unit tests pass, device archive, 2 IPAs ~4.7 MB) | ✅ done |
-| Nines installs + runs the Phase 0 checklist | ⏳ waiting |
-| Confirm memory limit + tokens/sec on iPhone 15 under FlareStore signing | ⏳ waiting |
+| Area | What's in | Status |
+|---|---|---|
+| **Nyx** | Rename, personality, female pixel avatar, Nyx app icon, talk mode, her voice (Colab → on-device), vault `Ninth/`→`Nyx/` | ✅ built — voice needs Nines to run the notebook once |
+| Train (Lyfta-style) | Anatomy body map, recovery %, weekly muscle heat map, calendar, routine detail, exercise guides with photos + steps | ✅ built |
+| Run (Strava-style) | Feed with maps, pace-coloured routes, km markers, heatmap, Strava routes from Health | ✅ built |
+| Eat | Food map with pixel pins, auto search, hidden gems | ✅ built |
+| Fixes | Folder picker (vault + uni), creator layout | ✅ built |
+| Updates | FlareStore source, in-app update check, vault backup of DB/settings/models (no re-download after reinstall) | ✅ built |
+| Hero (pixel life RPG) | Procedural pixel you, creator, levels, 4 skills, auto quests, 17 achievements, gear, level-up screen, new pixel app icon | ✅ built |
+| Train | Gym log (library, programs, PRs, rest timer, plates, CSV import), GPS run tracker (splits, PBs, voice, intervals), Health write | ✅ built |
+| Uni | iCloud trimester folder import (PDF/Office/images), auto subjects + assessments, calendar class-change alerts, timetable grid + room map | ✅ built |
+| Eat | Auto search on open (Apple Maps + OpenStreetMap, optional Google key in Keychain), hidden gems, budget/cuisine/distance, auto visit logging | ✅ built |
+| Modules | Choose tabs, hide modules, reorder Home; add-on store with auto-update | ✅ built |
+| Briefings + sound | Custom morning time, night "tomorrow" briefing, chiptune SFX | ✅ built |
+| Earlier phases 0–9 | Brain/RAG, capture, Body, Money, rules, add-ons, fun, integrations | ✅ built |
+
+### Known limits
+
+- **App Group isn't granted by FlareStore** → the home-screen widget can't show Ninth's data and
+  there's no share extension. Live Activities + Siri/Shortcuts cover those jobs (ADR-0018).
+- Branch / secret evolution forms need art; the data model is ready.
+- Desktop pet link (ADR-0010) waits on Nines.
 
 ## What's next
 
-1. Nines installs the build and runs `docs/TESTING_ON_DEVICE.md` → Phase 0 checklist,
-   sends screenshots / the bug report.
-2. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
-   Live Activities) in `docs/DECISIONS.md`, adjust feature flags.
-3. Create `main` from this branch, then tag `v0.1.0` (GitHub Release with the IPA).
-4. Before the creature and Home design work in Phase 1: starter names/concepts (§15.1), UI vibe
-   (§15.4), sprite size + palette. Creature style, art style and the calendar source are decided
-   (ADR-0008, ADR-0009).
-
-## Ideas waiting for Nines' OK
-
-- **Assistant → Ninth via Google Calendar.** An assistant that can read email and write to Google
-  Calendar could put deadlines it finds onto a dedicated "Ninth" calendar; that syncs to the iPhone and Ninth picks it up through EventKit, turning each one into
-  a reminder ladder or quest. No API keys, no network code in Ninth.
+1. Nines adds the FlareStore source once, installs the newest test release and runs
+   **"Automate-everything update"** in `docs/TESTING_ON_DEVICE.md`.
+2. Nines sets the repo's default branch to `main` (GitHub → Settings → General) after merging the PR,
+   so the add-on store reads `main`.
+3. Polish from his screenshots; more add-ons in `addons-library/` on request; hero art polish
+   (more hair/outfits, seasonal gear).
 
 ## Notes from the CI bring-up
 
@@ -52,8 +50,8 @@
 
 ## Phase checklist (from CLAUDE.md §14)
 
-- [ ] **Phase 0** — Pipeline & probes
-- [ ] Phase 1 — Core brain (vault, capture, router, inbox, notifications, briefing, starter + XP)
+- [x] **Phase 0** — Pipeline & probes (CI green; device test pending)
+- [ ] **Phase 1** — Core brain (1a built, 1b next) (vault, capture, router, inbox, notifications, briefing, starter + XP)
 - [ ] Phase 2 — Uni
 - [ ] Phase 3 — Ask Ninth (RAG)
 - [ ] Phase 4 — Body
@@ -68,24 +66,28 @@
 | Set | Status |
 |---|---|
 | App icon | placeholder (`Assets-src/app-icon-placeholder`) |
-| Starters × stages | not started — style decided (ADR-0008), names/concepts waiting on §15.1 |
+| Starters × stages | ✅ 12/12 in the app (Gemini sheet, v2 cool direction) |
 | Moods, widget backgrounds, badges, boss icons | not started |
 
 ## Release notes
 
 <!-- release-notes:start -->
-### Ninth 0.1.0 — Phase 0: "Is this thing on?"
+### Ninth 0.2.0 — the whole app
 
 **What's new**
-- Hello screen with Ninth's (still unhatched) egg.
-- **Capability check** runs automatically on every new build: notifications, App Group,
-  widget, Live Activities, Apple Health, Calendar, speech, GPU, OCR, Face ID, iCloud,
-  background refresh, memory limit, AI model.
-- **AI Lab**: download Qwen2.5 1.5B (or a smaller model), load it, chat with it, and see
-  tokens/sec + RAM use — all on your phone.
-- **Report a bug**: one tap copies a full report for Claude Code.
-- Hidden **Debug** screen: Settings › tap *Version* 7 times.
-- Home-screen widget + test Live Activity.
+- **Five tabs:** Ninth (home), Brain, Uni, Body, More.
+- **Your creature is alive:** breathes, hops, looks around, reacts to taps, loves pets (hold),
+  sleeps at night with Zzz, flops dramatically when you haven't moved. Pixel sprites for all 12 forms.
+- **Brain:** search everything, **Ask Ninth** (answers from your notes with sources), journal with
+  nightly recaps, weekly review, On this day, pattern insights.
+- **Uni:** chapters, subjects found in your calendar, timetable, automatic attendance + "you can
+  miss N more", grades + "need X% in the final", exam bosses, flashcards, scan a screenshot for deadlines.
+- **Body:** Apple Health (Lyfta/Strava workouts, steps, sleep), readiness, tiny missions, jog windows,
+  focus timer with lock-screen countdown.
+- **More:** where-to-eat picker + spin wheel + two-person swipe, money with safe-to-spend + receipt
+  scan, music corner recorder, 3 mini-games, prank kit, month/season recaps, creature card,
+  rules ("remind me to stretch after every jog") and add-ons, place reminders.
+- **Siri/Shortcuts:** "Add to Ninth", "What's next", "Log a spend", "Start focus".
 
-**What to test:** follow *Phase 0* in `docs/TESTING_ON_DEVICE.md`.
+**What to test:** follow the *Full app checklist* in `docs/TESTING_ON_DEVICE.md`.
 <!-- release-notes:end -->

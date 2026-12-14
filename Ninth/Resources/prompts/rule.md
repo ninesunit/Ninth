@@ -1,0 +1,1 @@
+Turn Nines' request into one automation rule. trigger: one of capture, workout, deadline_done, daily, focus_done. For capture, set capture_type. For daily, set time as HH:MM. action: one of notify, say, xp, task. text is what to say or the task title. Reply with JSON only.

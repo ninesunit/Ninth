@@ -13,6 +13,14 @@ final class FeatureFlags {
         case liveActivities = "flag.liveActivities"
         case autoProbeOnNewBuild = "flag.autoProbeOnNewBuild"
         case unloadModelOnMemoryWarning = "flag.unloadModelOnMemoryWarning"
+        case morningBriefing = "flag.morningBriefing"
+        case calendarBridge = "flag.calendarBridge"
+        case faceIDPrivate = "flag.faceIDPrivate"
+        case appLock = "flag.appLock"
+        case weather = "flag.weather"
+        case updateCheck = "flag.updateCheck"
+        case nightBriefing = "flag.nightBriefing"
+        case sounds = "flag.sounds"
 
         var id: String { rawValue }
 
@@ -24,10 +32,23 @@ final class FeatureFlags {
             case .liveActivities: "Live Activities"
             case .autoProbeOnNewBuild: "Auto capability check on new build"
             case .unloadModelOnMemoryWarning: "Unload model on memory warning"
+            case .morningBriefing: "Morning briefing (8:00)"
+            case .calendarBridge: "Import deadlines from the Nyx calendar"
+            case .faceIDPrivate: "Face ID for weight, journal and money"
+            case .appLock: "Face ID to open Nyx"
+            case .weather: "Weather for jog windows (Open-Meteo)"
+            case .updateCheck: "Check GitHub for app updates"
+            case .nightBriefing: "Night briefing about tomorrow"
+            case .sounds: "Sound effects"
             }
         }
 
-        var defaultValue: Bool { true }
+        var defaultValue: Bool {
+            switch self {
+            case .faceIDPrivate, .appLock: false
+            default: true
+            }
+        }
     }
 
     private let defaults: UserDefaults

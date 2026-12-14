@@ -11,6 +11,9 @@ enum SharedStore {
         static let lastWidgetRender = "shared.lastWidgetRender"
         static let greeting = "shared.greeting"
         static let probeSummary = "shared.probeSummary"
+        static let creatureSprite = "shared.creatureSprite"
+        static let creatureName = "shared.creatureName"
+        static let nextUp = "shared.nextUp"
     }
 
     static var defaults: UserDefaults? {

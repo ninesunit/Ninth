@@ -29,7 +29,7 @@ struct ModelLabView: View {
             Button("Download \(DeviceStats.format(UInt64(spec.approxBytes)))") { models.download(spec) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("One-time download from Hugging Face. Use Wi-Fi and keep Ninth open until it finishes.")
+            Text("One-time download from Hugging Face. Use Wi-Fi and keep Nyx open until it finishes.")
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [UTType(filenameExtension: "gguf") ?? .data, .data]) { result in
             if case .success(let url) = result { models.importModel(from: url) }
@@ -94,7 +94,7 @@ struct ModelLabView: View {
         } header: {
             Text("Models")
         } footer: {
-            Text("You can also drop a .gguf into Files › On My iPhone › Ninth.")
+            Text("You can also drop a .gguf into Files › On My iPhone › Nyx.")
         }
     }
 

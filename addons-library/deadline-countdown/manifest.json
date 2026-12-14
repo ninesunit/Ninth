@@ -1,0 +1,7 @@
+{
+  "name": "Deadline countdown",
+  "version": "1.0.0",
+  "description": "Shows your next 5 open deadlines with days left.",
+  "permissions": ["notes"],
+  "entry": "main.js"
+}

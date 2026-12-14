@@ -9,10 +9,17 @@ options:
   generateEmptyDirectories: true
   groupSortPosition: top
 
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: "7.12.0"
+  SherpaKit:
+    path: Packages/SherpaKit
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
     # Injected by CI (short git SHA). Shown in Settings + bug reports.
     NINTH_BUILD_SHA: "local"
@@ -37,7 +44,7 @@ targets:
     info:
       path: Ninth/Info.plist
       properties:
-        CFBundleDisplayName: Ninth
+        CFBundleDisplayName: Nyx
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NinthBuildSHA: "$(NINTH_BUILD_SHA)"
@@ -51,16 +58,20 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: "Ninth reads workouts, steps and sleep so your creature can grow when you move. Nothing leaves your phone."
-        NSHealthUpdateUsageDescription: "Ninth doesn't write to Health yet."
-        NSCalendarsFullAccessUsageDescription: "Ninth reads your calendar to know your classes and what's coming up."
-        NSRemindersFullAccessUsageDescription: "Ninth can turn captured tasks into Reminders."
-        NSSpeechRecognitionUsageDescription: "Ninth transcribes your voice notes on-device."
-        NSMicrophoneUsageDescription: "Ninth records voice notes when you hold the capture button."
-        NSCameraUsageDescription: "Ninth reads timetables and deadlines from photos."
-        NSPhotoLibraryUsageDescription: "Ninth reads timetables and deadlines from screenshots."
-        NSLocationWhenInUseUsageDescription: "Ninth uses your location for leave-by times and weather."
-        NSFaceIDUsageDescription: "Ninth can lock private sections with Face ID."
+        NSHealthShareUsageDescription: "Nyx reads workouts, steps and sleep so you level up when you move. Nothing leaves your phone."
+        NSHealthUpdateUsageDescription: "Nyx saves your gym sessions and runs (with routes) to Apple Health."
+        NSCalendarsFullAccessUsageDescription: "Nyx reads your calendar to know your classes and what's coming up."
+        NSRemindersFullAccessUsageDescription: "Nyx can turn captured tasks into Reminders."
+        NSSpeechRecognitionUsageDescription: "Nyx transcribes your voice notes on-device."
+        NSMicrophoneUsageDescription: "Nyx records voice notes when you hold the capture button."
+        NSCameraUsageDescription: "Nyx reads timetables and deadlines from photos."
+        NSPhotoLibraryUsageDescription: "Nyx reads timetables and deadlines from screenshots."
+        NSLocationWhenInUseUsageDescription: "Nyx uses your location to track runs, find food near you, and remind you when you arrive somewhere."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Nyx keeps tracking your run while the screen is locked, and can log places you eat at automatically."
+        UIBackgroundModes:
+          - location
+          - audio
+        NSFaceIDUsageDescription: "Nyx can lock private sections with Face ID."
     entitlements:
       path: Ninth/Entitlements/Ninth.entitlements
       properties:
@@ -76,6 +87,8 @@ targets:
       - framework: Vendor/llama.xcframework
         embed: true
         codeSign: false
+      - package: GRDB
+      - package: SherpaKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth
@@ -101,7 +114,7 @@ targets:
     info:
       path: NinthWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Ninth
+        CFBundleDisplayName: Nyx
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
@@ -118,6 +131,19 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
         SKIP_INSTALL: YES
 
+  NinthUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NinthUITests
+    dependencies:
+      - target: Ninth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ninesunit.ninth.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Ninth
+
   NinthTests:
     type: bundle.unit-test
     platform: iOS
@@ -131,3 +157,13 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ninth.app/Ninth"
         BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  NinthScreenshots:
+    build:
+      targets:
+        Ninth: all
+        NinthUITests: [test]
+    test:
+      targets:
+        - NinthUITests
