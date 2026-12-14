@@ -346,7 +346,7 @@ struct Triangle: Shape {
 enum CreatureQuips {
     static func greeting(mood: CreatureMood, lineID: String = "") -> String {
         if lineID == "nyx" { return mood == .sleepy ? NyxLines.sleepy.randomElement()! : NyxLines.greetings.randomElement()! }
-        switch mood {
+        return switch mood {
         case .sleepy: "…five more minutes."
         case .lazy: "Oh. You're back. I was resting. For days."
         case .studying: "Deadline soon. I'm watching it."
@@ -374,12 +374,12 @@ enum CreatureQuips {
 
     static func pet(lineID: String) -> String {
         if lineID == "nyx" { return ["Haha you're always one step ahead of me.", "I'm glowing like a neon disco ball.", "❤️", "+1 Spirit, nice."].randomElement()! }
-        ["❤️", "Hehe, that tickles.", "Best human.", "+1 Spirit, nice."].randomElement()!
+        return ["❤️", "Hehe, that tickles.", "Best human.", "+1 Spirit, nice."].randomElement()!
     }
 
     static func idle(lineID: String, mood: CreatureMood) -> String {
         if lineID == "nyx" { return mood == .sleepy ? NyxLines.sleepy.randomElement()! : NyxLines.idle.randomElement()! }
-        switch mood {
+        return switch mood {
         case .lazy: ["*dramatic sigh*", "We should move. Eventually.", "So… a walk?"].randomElement()!
         case .studying: ["That deadline isn't gonna do itself.", "One small chunk now?"].randomElement()!
         default: ["…", "♪", "Thinking about snacks.", "What's due this week again?"].randomElement()!

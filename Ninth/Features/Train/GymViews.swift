@@ -38,10 +38,13 @@ struct GymHomeView: View {
     @State private var importResult: String?
     @State private var muscles: [(muscle: String, sets: Int)] = []
     @State private var prs: [(exercise: String, e1rm: Double, best: String)] = []
+    @State private var workSets: [MuscleMath.WorkSet] = []
+    @State private var recovery: [String: Double] = [:]
 
     var body: some View {
         let gym = container.gym
         Dashboard {
+            RecoveryCard(recovery: recovery, sets: workSets)
             if let summary = gym.lastPRs.isEmpty ? nil : gym.lastPRs {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("New PRs last session", systemImage: "trophy.fill").font(.headline).foregroundStyle(Theme.gold)
@@ -74,19 +77,28 @@ struct GymHomeView: View {
 
             SectionHeader("Routines", symbol: "rectangle.stack")
             ForEach(gym.routines) { r in
-                Button { Task { await gym.start(r) } } label: {
-                    HStack {
+                NavigationLink { RoutineDetailView(routine: r) } label: {
+                    HStack(spacing: 12) {
+                        HStack(spacing: -18) {
+                            ForEach(Array(r.decoded.prefix(3).enumerated()), id: \.offset) { _, i in ExerciseThumb(exerciseID: i.exerciseID, size: 44) }
+                        }
                         VStack(alignment: .leading) {
                             Text(r.name).font(.headline)
-                            Text("\(r.decoded.count) exercises").font(.caption).foregroundStyle(.secondary)
+                            Text("\(r.decoded.count) exercises · ~\(MuscleMath.estimatedMinutes(r.decoded)) min").font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(Theme.body)
+                        Button { Task { await gym.start(r) } } label: {
+                            Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(Theme.body)
+                        }
+                        .accessibilityLabel("Start \(r.name)")
                     }
                     .card()
                 }
                 .buttonStyle(.plain)
             }
+
+            WeekBodyCard(load: MuscleMath.load(workSets))
+            WorkoutCalendar()
 
             if !muscles.isEmpty {
                 SectionHeader("Sets per muscle · 7 days", symbol: "chart.bar")
@@ -133,6 +145,8 @@ struct GymHomeView: View {
         }
         .task {
             await gym.reload()
+            workSets = await gym.recentWorkSets(days: 7)
+            recovery = MuscleMath.recovery(workSets)
             muscles = await gym.weeklySetsPerMuscle()
             prs = await gym.personalRecords()
         }
@@ -244,12 +258,16 @@ struct ExerciseCard: View {
     @Environment(AppContainer.self) private var container
     var index: Int
     var item: GymStore.ActiveExercise
+    @State private var showGuide = false
 
     var body: some View {
         let gym = container.gym
         let ex = gym.exercise(item.exerciseID)
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                Button { showGuide = true } label: { ExerciseThumb(exerciseID: item.exerciseID, size: 48) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("How to do \(ex?.name ?? "this")")
                 VStack(alignment: .leading) {
                     Text(ex?.name ?? item.exerciseID).font(.headline)
                     Text("\(ex?.muscle.capitalized ?? "") · rest \(item.restSeconds)s").font(.caption).foregroundStyle(.secondary)
@@ -293,6 +311,12 @@ struct ExerciseCard: View {
             Button { gym.addSet(to: index) } label: { Label("Add set", systemImage: "plus").font(.subheadline) }
         }
         .card()
+        .sheet(isPresented: $showGuide) {
+            NavigationStack {
+                ExerciseGuideView(exerciseID: item.exerciseID)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showGuide = false } } }
+            }
+        }
     }
 
     private func update(_ si: Int, _ change: @escaping (inout GymStore.ActiveSet, Double) -> Void) -> (Double) -> Void {
@@ -348,9 +372,12 @@ struct ExercisePicker: View {
                     Section(muscle.capitalized) {
                         ForEach(items) { e in
                             Button { onPick(e.id); dismiss() } label: {
-                                VStack(alignment: .leading) {
-                                    Text(e.name)
-                                    Text(e.equipment.capitalized).font(.caption).foregroundStyle(.secondary)
+                                HStack(spacing: 12) {
+                                    ExerciseThumb(exerciseID: e.id, size: 48)
+                                    VStack(alignment: .leading) {
+                                        Text(e.name)
+                                        Text(e.equipment.capitalized).font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .foregroundStyle(.primary)

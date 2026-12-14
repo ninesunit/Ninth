@@ -43,7 +43,7 @@ final class GymStore {
     var active: Active? { didSet { persistActive() } }
     private(set) var restEndsAt: Date?
 
-    private let db: AppDatabase
+    let db: AppDatabase
     private let vault: VaultStore
     private let creature: CreatureStore
     private let rules: RuleEngine
@@ -348,5 +348,22 @@ final class GymStore {
     private func persistActive() {
         if let active, let d = try? JSONEncoder().encode(active) { UserDefaults.standard.set(d, forKey: "gym.active") }
         else { UserDefaults.standard.removeObject(forKey: "gym.active") }
+    }
+}
+
+extension GymStore {
+    /// Working sets in the last `days` days, mapped to muscles (for recovery + the weekly body map).
+    func recentWorkSets(days: Int = 7) async -> [MuscleMath.WorkSet] {
+        let since = Date().addingTimeInterval(-Double(days) * 86_400)
+        let rows: [GymSet] = (try? await db.reader.read { db in try GymSet.filter(Column("at") >= since && Column("isWarmup") == false).fetchAll(db) }) ?? []
+        return rows.map { r in
+            let t = MuscleMath.targets(exercise(r.exerciseID), guide: ExerciseGuide.all[r.exerciseID])
+            return MuscleMath.WorkSet(at: r.at, primary: t.primary, secondary: t.secondary)
+        }
+    }
+
+    /// Days with any training (gym sessions) in a range, for the calendar.
+    func sessionDays(from: Date) -> Set<String> {
+        Set(sessions.filter { $0.start >= from }.map { NoteDate.format($0.start, includeTime: false) })
     }
 }
