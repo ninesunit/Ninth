@@ -10,11 +10,15 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 18) {
                 header
-                HeroCard()
-                nowCard
-                QuestsCard()
-                captureButton
-                quickActions
+                ForEach(container.modules.homeCards) { card in
+                    switch card {
+                    case .hero: HeroCard()
+                    case .now: nowCard
+                    case .quests: QuestsCard()
+                    case .capture: captureButton
+                    case .actions: quickActions
+                    }
+                }
                 if let note = CrashBreadcrumbs.shared.previousSessionNote {
                     Label(note, systemImage: "exclamationmark.triangle")
                         .font(.footnote)

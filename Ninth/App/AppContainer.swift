@@ -24,6 +24,8 @@ final class AppContainer {
     let life: FoodMoneyStore
     let rules: RuleEngine
     let addons: AddonStore
+    let library: AddonLibrary
+    let modules = ModuleStore()
     let focus: FocusService
     let riffs: RiffRecorder
     let places: PlacesReminders
@@ -72,7 +74,9 @@ final class AppContainer {
         self.life = life
         let rules = RuleEngine(vault: vault, creature: creature, models: models)
         self.rules = rules
-        self.addons = AddonStore(vault: vault, db: db, creature: creature)
+        let addonStore = AddonStore(vault: vault, db: db, creature: creature)
+        self.addons = addonStore
+        self.library = AddonLibrary(vault: vault, store: addonStore)
         self.focus = FocusService(db: db, creature: creature, rules: rules, flags: flags)
         self.riffs = RiffRecorder(vault: vault, creature: creature)
         let places = PlacesReminders()
@@ -130,6 +134,7 @@ final class AppContainer {
         if body.authorized { await body.sync() }
         await life.reload()
         await addons.reload()
+        await library.autoUpdateIfDue()
         await journal.refreshOnThisDay()
         await journal.refreshInsights()
         await journal.writeDailyRecapIfDue()

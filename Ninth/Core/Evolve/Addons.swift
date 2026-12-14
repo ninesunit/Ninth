@@ -232,15 +232,25 @@ final class AddonStore {
         addons = found.sorted { $0.manifest.name < $1.manifest.name }
     }
 
-    func isApproved(_ a: Addon) -> Bool { UserDefaults.standard.string(forKey: "addon.approved.\(a.folder)") == a.hash }
+    /// Approved once per permission set (CLAUDE.md §9.2): code updates with the same permissions run
+    /// straight away; any new permission asks again.
+    func isApproved(_ a: Addon) -> Bool {
+        let d = UserDefaults.standard
+        if d.string(forKey: "addon.approved.\(a.folder)") == a.hash { return true }
+        return d.string(forKey: "addon.perms.\(a.folder)") == Self.permKey(a)
+    }
+
+    static func permKey(_ a: Addon) -> String { a.manifest.permissions.sorted().joined(separator: ",") }
 
     func approve(_ a: Addon) {
         UserDefaults.standard.set(a.hash, forKey: "addon.approved.\(a.folder)")
+        UserDefaults.standard.set(Self.permKey(a), forKey: "addon.perms.\(a.folder)")
         Log.notice("Add-on approved: \(a.manifest.name) \(a.manifest.version) [\(a.manifest.permissions.joined(separator: ","))]", category: "addons")
     }
 
     func revoke(_ a: Addon) {
         UserDefaults.standard.removeObject(forKey: "addon.approved.\(a.folder)")
+        UserDefaults.standard.removeObject(forKey: "addon.perms.\(a.folder)")
         cards[a.id] = nil
     }
 

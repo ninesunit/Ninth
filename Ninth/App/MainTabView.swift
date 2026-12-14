@@ -3,28 +3,22 @@ import SwiftUI
 /// App shell: five tabs, each with its own navigation stack.
 struct MainTabView: View {
     @Environment(AppContainer.self) private var container
-    @State private var tab: Tab = .home
-
-    enum Tab: Hashable { case home, brain, uni, body, more }
+    @State private var tab = "home"
 
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack { HomeView() }
                 .tabItem { Label("Ninth", systemImage: "sparkles") }
-                .tag(Tab.home)
-            NavigationStack { BrainView() }
-                .tabItem { Label("Brain", systemImage: "brain") }
-                .tag(Tab.brain)
-                .badge(container.index.inbox.count)
-            NavigationStack { UniView() }
-                .tabItem { Label("Uni", systemImage: "graduationcap") }
-                .tag(Tab.uni)
-            NavigationStack { TrainView() }
-                .tabItem { Label("Train", systemImage: "dumbbell") }
-                .tag(Tab.body)
+                .tag("home")
+            ForEach(container.modules.tabs) { mod in
+                NavigationStack { mod.destination }
+                    .tabItem { Label(mod.title, systemImage: mod.symbol) }
+                    .tag(mod.rawValue)
+                    .badge(mod == .brain ? container.index.inbox.count : 0)
+            }
             NavigationStack { MoreView() }
                 .tabItem { Label("More", systemImage: "square.grid.2x2") }
-                .tag(Tab.more)
+                .tag("more")
         }
         .sensoryFeedback(.selection, trigger: tab)
         .onChange(of: tab) { _, _ in SoundFX.shared.play(.tick) }

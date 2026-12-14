@@ -9,22 +9,23 @@ struct MoreView: View {
     var body: some View {
         Dashboard {
             LazyVGrid(columns: columns, spacing: 12) {
-                NavigationLink { FoodView() } label: { Tile(symbol: "fork.knife", title: "Eat", subtitle: "Where should we eat?", color: Theme.orange) }
-                NavigationLink { MoneyView() } label: {
-                    Tile(symbol: "creditcard", title: "Money", subtitle: "RM\(MoneyMath.format(container.life.safeToSpendToday)) safe today", color: Theme.gold)
+                ForEach(container.modules.moreModules) { mod in
+                    NavigationLink { mod.destination } label: { Tile(symbol: mod.symbol, title: mod.title, subtitle: subtitle(mod), color: mod.color) }
                 }
-                NavigationLink { FocusView() } label: { Tile(symbol: "timer", title: "Focus", subtitle: container.focus.running == nil ? "Timer + creature" : "Running…", color: Theme.mind) }
-                NavigationLink { MusicCornerView() } label: { Tile(symbol: "guitars", title: "Music", subtitle: "Riffs, hums, lyrics", color: Theme.pink) }
-                NavigationLink { GamesView() } label: { Tile(symbol: "gamecontroller", title: "Games", subtitle: "Mini-games with your creature", color: Theme.spark) }
-                NavigationLink { PrankKitView() } label: { Tile(symbol: "theatermasks", title: "Prank kit", subtitle: "Harmless, local, Vexel-approved", color: Theme.purple) }
-                NavigationLink { RecapsView() } label: { Tile(symbol: "sparkles.rectangle.stack", title: "Recaps", subtitle: "Month + season stories, creature card", color: Theme.sky) }
-                NavigationLink { EvolveView() } label: { Tile(symbol: "wand.and.stars", title: "Rules & add-ons", subtitle: "Teach Ninth new tricks", color: Theme.grape) }
-                NavigationLink { PlacesRemindersView() } label: { Tile(symbol: "location", title: "Place reminders", subtitle: "“When I get home…”", color: Theme.green) }
+                NavigationLink { ModulesView() } label: { Tile(symbol: "square.grid.3x3.square", title: "Customize", subtitle: "Tabs, modules, Home", color: Theme.lavender) }
                 NavigationLink { SettingsView() } label: { Tile(symbol: "gearshape", title: "Settings", subtitle: "Vault, calendar, AI, debug", color: Theme.stone) }
             }
             .buttonStyle(.plain)
         }
         .navigationTitle("More")
+    }
+
+    private func subtitle(_ m: AppModule) -> String {
+        switch m {
+        case .money: "RM\(MoneyMath.format(container.life.safeToSpendToday)) safe today"
+        case .focus: container.focus.running == nil ? "Study timer" : "Running…"
+        default: m.subtitle
+        }
     }
 }
 

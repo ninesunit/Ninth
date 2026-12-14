@@ -43,8 +43,9 @@ struct EvolveView: View {
             }
 
             SectionHeader("Add-ons", symbol: "puzzlepiece.extension")
+            AddonStoreSection()
             if container.addons.addons.isEmpty {
-                Text("Copy an add-on folder from the repo's addons-library/ into your vault's Ninth/Addons/, then pull to refresh.")
+                Text("Nothing installed yet — grab one from the store above. Add-ons live in your vault's Ninth/Addons/.")
                     .font(.subheadline).foregroundStyle(.secondary).card()
             }
             ForEach(container.addons.addons) { addon in

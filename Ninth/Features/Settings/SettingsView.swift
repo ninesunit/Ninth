@@ -14,6 +14,12 @@ struct SettingsView: View {
                 NavigationLink { CalendarSettingsView() } label: {
                     LabeledContent("Calendar", value: container.calendar.statusText)
                 }
+                NavigationLink { ModulesView() } label: {
+                    LabeledContent("Tabs & modules", value: container.modules.tabs.map(\.title).joined(separator: ", "))
+                }
+                NavigationLink { EatSetupView() } label: {
+                    LabeledContent("Food finder", value: container.eat.hasGoogleKey ? "Google + Maps + OSM" : "Maps + OSM")
+                }
             }
 
             Section("Briefings") {

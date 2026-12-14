@@ -307,11 +307,11 @@ final class EatFinder: NSObject, CLLocationManagerDelegate {
         let q = EatMath.overpassQuery(lat: c.latitude, lon: c.longitude, radius: min(radius, 8000))
         req.httpBody = "data=\(q.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")".data(using: .utf8)
         req.setValue("Ninth-iOS (personal app)", forHTTPHeaderField: "User-Agent")
-        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else {
+        guard let result = try? await URLSession.shared.data(for: req), (result.1 as? HTTPURLResponse)?.statusCode == 200 else {
             Log.warning("Overpass search failed", category: "eat")
             return []
         }
-        return EatMath.parseOverpass(data, from: c)
+        return EatMath.parseOverpass(result.0, from: c)
     }
 
     private func googleSearch(_ c: CLLocationCoordinate2D, radius: Int, cuisine: String?) async -> [FoundPlace] {
@@ -329,8 +329,9 @@ final class EatFinder: NSObject, CLLocationManagerDelegate {
             "locationBias": ["circle": ["center": ["latitude": c.latitude, "longitude": c.longitude], "radius": Double(min(radius, 50_000))]],
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        guard let (data, resp) = try? await URLSession.shared.data(for: req) else { return [] }
-        if let code = (resp as? HTTPURLResponse)?.statusCode, code != 200 {
+        guard let result = try? await URLSession.shared.data(for: req) else { return [] }
+        let data = result.0
+        if let code = (result.1 as? HTTPURLResponse)?.statusCode, code != 200 {
             Log.warning("Google Places HTTP \(code)", category: "eat")
             status = "Google key rejected (HTTP \(code)) — using Maps + OpenStreetMap."
             return []
