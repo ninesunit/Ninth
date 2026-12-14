@@ -1,6 +1,7 @@
 import Foundation
 import EventKit
 import Observation
+import UIKit
 
 /// Reads the iPhone Calendar (which already has eBwise + Outlook + Google synced in).
 ///
@@ -57,20 +58,55 @@ final class CalendarService {
         }
     }
 
-    func requestAccess() async {
-        do {
-            authorized = try await store.requestFullAccessToEvents()
-            Log.notice("Calendar access: \(authorized)", category: "calendar")
-        } catch {
-            Log.error("Calendar access failed: \(error.localizedDescription)", category: "calendar")
+    /// Last connect attempt's problem, shown under the Connect button.
+    private(set) var connectMessage: String?
+
+    /// Asks for full calendar access, or explains / opens Settings when iOS won't ask again.
+    /// Returns true when Ninth can read the calendar.
+    @discardableResult
+    func requestAccess() async -> Bool {
+        let before = EKEventStore.authorizationStatus(for: .event)
+        Log.info("Calendar connect tapped; status before: \(before.rawValue)", category: "calendar")
+        switch before {
+        case .fullAccess, .authorized:
+            authorized = true
+            connectMessage = nil
+        case .denied, .restricted, .writeOnly:
+            // iOS never shows the prompt again once answered; only Settings can change it.
+            connectMessage = before == .writeOnly
+                ? "Calendar is set to “Add Events Only”. Opening Settings — choose Full Access."
+                : "Calendar access was turned off. Opening Settings — set Calendars to Full Access."
+            Log.warning("Calendar access \(before.rawValue); sending to Settings", category: "calendar")
+            await openSettings()
+        case .notDetermined:
+            do {
+                let granted = try await store.requestFullAccessToEvents()
+                authorized = granted
+                connectMessage = granted ? nil : "No worries — you can turn it on later in Settings › Ninth › Calendars."
+                Log.notice("Calendar access granted: \(granted)", category: "calendar")
+            } catch {
+                connectMessage = "iOS refused the request: \(error.localizedDescription)"
+                Log.error("Calendar access request failed: \(error)", category: "calendar")
+            }
+        @unknown default:
+            connectMessage = "Unknown calendar permission state (\(before.rawValue))."
         }
+        // Re-read from scratch: a fresh store sees newly granted access.
+        if Self.hasReadAccess { store.reset() }
         await refresh(vault: nil)
+        return authorized
+    }
+
+    private func openSettings() async {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        await UIApplication.shared.open(url)
     }
 
     /// Reloads upcoming events; with a vault, also imports new bridge events.
     func refresh(vault: VaultStore?, importBridge: Bool = true) async {
         authorized = Self.hasReadAccess
         guard authorized else { upcoming = []; return }
+        connectMessage = nil
         let now = Date()
         let calendars = store.calendars(for: .event)
         calendarNames = calendars.map(\.title).sorted()

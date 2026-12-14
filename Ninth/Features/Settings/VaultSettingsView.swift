@@ -67,7 +67,13 @@ struct CalendarSettingsView: View {
             Section {
                 LabeledContent("Status", value: calendar.statusText)
                 if !calendar.authorized {
-                    Button("Connect calendar") { Task { await calendar.requestAccess(); await container.refresh() } }
+                    Button("Connect calendar") { Task { if await calendar.requestAccess() { await container.refresh() } } }
+                    if let message = calendar.connectMessage {
+                        Text(message).font(.footnote).foregroundStyle(Theme.orange)
+                    }
+                    Button("Open iPhone Settings for Ninth") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
                 }
             } footer: {
                 Text("Ninth reads the iPhone Calendar, which already includes your eBwise, Outlook and Google calendars. Nothing is sent anywhere.")

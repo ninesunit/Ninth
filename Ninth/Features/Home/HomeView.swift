@@ -54,29 +54,48 @@ struct HomeView: View {
         let creature = container.creature
         if let state = creature.state, let stage = creature.currentStage, let line = creature.line {
             let color = Theme.lineColor(line.color)
-            VStack(spacing: 10) {
-                CreatureSpriteView(sprite: stage.sprite, lineColor: color, size: 150)
-                    .padding(.top, 4)
-                VStack(spacing: 2) {
-                    Text(creature.displayName).font(.title2.bold())
-                    Text("\(stage.name) · Stage \(state.stage) · \(line.theme)")
-                        .font(.caption.weight(.semibold)).foregroundStyle(color)
-                    Text(creature.mood(hasDeadlineSoon: container.index.hasDeadlineSoon).line)
-                        .font(.subheadline).foregroundStyle(.secondary)
+            let mood = creature.mood(hasDeadlineSoon: container.index.hasDeadlineSoon)
+            VStack(spacing: 12) {
+                LivingCreatureView(sprite: stage.sprite, lineID: line.id, lineColor: color, mood: mood, size: 150) {
+                    creature.pet()
                 }
-                VStack(spacing: 6) {
+                .frame(maxWidth: .infinity)
+                .padding(.top, 34)
+                .background(habitat(color: color))
+
+                VStack(spacing: 2) {
+                    Text(creature.displayName).font(.title2.weight(.heavy))
+                    Text("\(stage.name.uppercased()) · STAGE \(state.stage) · \(line.theme.uppercased())")
+                        .font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(color)
+                }
+
+                HStack(spacing: 8) {
                     ForEach(CreatureStat.allCases, id: \.self) { stat in
-                        StatBar(label: stat.label, value: state.xp(stat), color: Theme.color(for: stat))
+                        StatChip(stat: stat, value: state.xp(stat))
                     }
-                    if let p = creature.progressToNext {
-                        StatBar(label: "Next", value: Int(p * 100), color: Theme.accent, isPercent: true)
+                }
+
+                if let p = creature.progressToNext, let next = line.stages.first(where: { $0.stage == state.stage + 1 }) {
+                    VStack(spacing: 4) {
+                        PixelProgressBar(value: p, color: color)
+                        Text("\(Int(p * 100))% to evolving into ???")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityLabel("\(Int(p * 100)) percent to the next evolution")
+                            .id(next.id)
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
             .card(tint: color)
-            .accessibilityElement(children: .combine)
         }
+    }
+
+    private func habitat(color: Color) -> some View {
+        RoundedRectangle(cornerRadius: Theme.cornerRadius - 2, style: .continuous)
+            .fill(LinearGradient(colors: [color.opacity(0.28), Theme.black.opacity(0.0)], startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .bottom) {
+                // pixel "ground" strip
+                Rectangle().fill(color.opacity(0.25)).frame(height: 6)
+            }
     }
 
     private var nowCard: some View {
@@ -97,10 +116,21 @@ struct HomeView: View {
                     Text("No classes or events coming up.").foregroundStyle(.secondary)
                 }
             } else {
-                Button("Connect your calendar") { Task { await container.calendar.requestAccess(); await container.refresh() } }
-                    .buttonStyle(PixelButtonStyle(fill: Theme.sky, foreground: Theme.black))
-                Text("Your eBwise + Outlook classes are already in the iPhone Calendar — Ninth just reads them.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                Button {
+                    Task {
+                        if await container.calendar.requestAccess() { await container.refresh() }
+                    }
+                } label: {
+                    Label("Connect your calendar", systemImage: "calendar.badge.plus")
+                }
+                .buttonStyle(PixelButtonStyle(fill: Theme.sky, foreground: Theme.black))
+                if let message = container.calendar.connectMessage {
+                    Label(message, systemImage: "exclamationmark.circle")
+                        .font(.footnote).foregroundStyle(Theme.orange)
+                } else {
+                    Text("Your eBwise + Outlook classes are already in the iPhone Calendar — Ninth just reads them.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             Divider()
             let due = container.index.dueSoon(within: 7)
@@ -179,6 +209,44 @@ struct QuickAction: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(badge > 0 ? "\(title), \(badge)" : title)
+    }
+}
+
+struct StatChip: View {
+    var stat: CreatureStat
+    var value: Int
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("\(value)").font(.headline.monospacedDigit())
+            Text(stat.label.uppercased()).font(.system(size: 9, weight: .heavy)).tracking(0.5)
+                .foregroundStyle(Theme.color(for: stat))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Theme.color(for: stat).opacity(0.15)))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.color(for: stat).opacity(0.6), lineWidth: 1.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(stat.label) \(value) XP")
+    }
+}
+
+/// Segmented, pixel-style progress bar.
+struct PixelProgressBar: View {
+    var value: Double
+    var color: Color
+    var segments = 20
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<segments, id: \.self) { i in
+                Rectangle()
+                    .fill(Double(i) < value * Double(segments) ? color : color.opacity(0.18))
+            }
+        }
+        .frame(height: 10)
+        .padding(2)
+        .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2))
     }
 }
 

@@ -96,28 +96,31 @@ extension Color {
     }
 }
 
-/// Flat card with a crisp outline and a hard "pixel" drop shadow.
+/// Flat card: hard offset "pixel" shadow, solid fill, crisp outline, optional accent stripe.
+/// Layers are drawn explicitly back-to-front (shadow → fill → content → outline).
 struct CardModifier: ViewModifier {
     var tint: Color?
 
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
         content
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                    .fill(Theme.outline)
-                    .offset(x: 3, y: 3)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                    .fill(tint.map { $0.opacity(0.18) } ?? Theme.cardBackground)
-                    .background(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous).fill(Theme.cardBackground))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                    .strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth)
-            )
+            .background {
+                ZStack {
+                    shape.fill(Theme.outline).offset(x: 3, y: 3)
+                    shape.fill(Theme.cardBackground)
+                    if let tint {
+                        shape.fill(tint.opacity(0.10))
+                        VStack(spacing: 0) {
+                            tint.frame(height: 5)
+                            Spacer(minLength: 0)
+                        }
+                        .clipShape(shape)
+                    }
+                }
+            }
+            .overlay(shape.strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
     }
 }
 
@@ -125,22 +128,32 @@ extension View {
     func card(tint: Color? = nil) -> some View { modifier(CardModifier(tint: tint)) }
 }
 
-/// Chunky outlined button style matching the cards.
+/// Chunky outlined button that presses down into its shadow.
 struct PixelButtonStyle: ButtonStyle {
     var fill: Color = Theme.accent
     var foreground: Color = .white
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let shape = RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
+        let pressed = configuration.isPressed
+        return configuration.label
             .font(.headline)
             .foregroundStyle(foreground)
             .padding(.vertical, 12)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(Theme.outline).offset(y: configuration.isPressed ? 0 : 3))
-            .background(RoundedRectangle(cornerRadius: Theme.cornerRadius).fill(fill))
-            .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
-            .offset(y: configuration.isPressed ? 3 : 0)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .background {
+                ZStack {
+                    shape.fill(Theme.outline).offset(y: pressed ? 0 : 4)
+                    shape.fill(fill)
+                    shape.fill(.white.opacity(0.18)).mask(VStack { Rectangle().frame(height: 6); Spacer() }.padding(3))
+                }
+            }
+            .overlay(shape.strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth))
+            .offset(y: pressed ? 4 : 0)
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.07), value: pressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
     }
 }

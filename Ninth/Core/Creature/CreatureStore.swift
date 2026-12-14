@@ -68,6 +68,15 @@ final class CreatureStore {
         save()
     }
 
+    /// Petting gives a little Bond, at most once every 10 minutes.
+    func pet() {
+        let key = "creature.lastPet"
+        let last = UserDefaults.standard.object(forKey: key) as? Date ?? .distantPast
+        guard Date().timeIntervalSince(last) > 600 else { return }
+        UserDefaults.standard.set(Date(), forKey: key)
+        award([.bond: 1], reason: "pet")
+    }
+
     func mood(hasDeadlineSoon: Bool) -> CreatureMood {
         CreatureMood.current(lastCapture: lastCaptureAt, hasDeadlineSoon: hasDeadlineSoon)
     }

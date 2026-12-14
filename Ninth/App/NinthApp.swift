@@ -17,6 +17,7 @@ struct NinthApp: App {
             RootView()
                 .environment(container)
                 .tint(Theme.accent)
+                .fontDesign(.rounded)
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
