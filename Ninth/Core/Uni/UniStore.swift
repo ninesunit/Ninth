@@ -135,6 +135,15 @@ final class UniStore {
             .sorted { $0.code < $1.code }
     }
 
+    /// Zero-input setup: every subject code that appears on 2+ calendar events becomes a subject.
+    func autoAddSubjectsFromCalendar() async {
+        guard UserDefaults.standard.object(forKey: "uni.autoSubjects") as? Bool ?? true else { return }
+        for s in suggestedSubjects() where s.matches >= 2 {
+            await addSubject(code: s.code, name: s.name)
+            Log.info("Auto-added subject \(s.code) from calendar", category: "uni")
+        }
+    }
+
     func addSubject(code: String, name: String, minAttendance: Double = 0.8) async {
         let subject = Subject(code: code.uppercased(), name: name, chapterID: currentChapter?.id, matchText: code.uppercased(), minAttendance: minAttendance)
         do {

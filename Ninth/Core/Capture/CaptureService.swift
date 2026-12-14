@@ -88,6 +88,7 @@ final class CaptureService {
             let xp = CreatureRules.xp(for: draft.kind)
             creature.award(xp, reason: "capture \(draft.kind.rawValue)", isCapture: true)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            SoundFX.shared.play(.coin)
 
             let saved = Saved(path: path, kind: draft.kind, xp: xp.values.reduce(0, +), remindersScheduled: scheduled, sentToInbox: toInbox)
             lastSaved = saved
@@ -100,6 +101,7 @@ final class CaptureService {
             lastError = error.localizedDescription
             Log.error("Capture save failed: \(error.localizedDescription)", category: "capture")
             UINotificationFeedbackGenerator().notificationOccurred(.error)
+            SoundFX.shared.play(.error)
             return nil
         }
     }
@@ -109,5 +111,6 @@ final class CaptureService {
         creature.award(CreatureRules.xpForCompleting(kind: item.kind, due: item.due), reason: "done \(item.kind.rawValue)")
         await onCompleted?(item)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        SoundFX.shared.play(.questDone)
     }
 }

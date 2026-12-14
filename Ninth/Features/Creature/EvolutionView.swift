@@ -32,6 +32,7 @@ struct EvolutionView: View {
             try? await Task.sleep(for: .seconds(1.8))
             withAnimation(.spring(duration: 0.6)) { revealed = true }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            SoundFX.shared.play(.levelUp)
         }
     }
 }

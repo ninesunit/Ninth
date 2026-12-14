@@ -14,22 +14,37 @@ struct SettingsView: View {
                 NavigationLink { CalendarSettingsView() } label: {
                     LabeledContent("Calendar", value: container.calendar.statusText)
                 }
-                Toggle("Morning briefing at 8:00", isOn: Binding(
-                    get: { container.flags.isOn(.morningBriefing) },
-                    set: { on in
-                        container.flags.set(.morningBriefing, on)
-                        Task {
-                            if on { _ = await ReminderScheduler.ensurePermission(); await container.scheduleBriefing() }
-                        }
+            }
+
+            Section("Briefings") {
+                Toggle("Morning briefing", isOn: flagBinding(.morningBriefing))
+                if container.flags.isOn(.morningBriefing) {
+                    DatePicker("Time", selection: timeBinding(get: { container.morningBriefingMinutes }, set: { container.morningBriefingMinutes = $0 }),
+                               displayedComponents: .hourAndMinute)
+                }
+                Toggle("Night briefing (tomorrow)", isOn: flagBinding(.nightBriefing))
+                if container.flags.isOn(.nightBriefing) {
+                    DatePicker("Time", selection: timeBinding(get: { container.nightBriefingMinutes }, set: { container.nightBriefingMinutes = $0 }),
+                               displayedComponents: .hourAndMinute)
+                }
+                Text("Ninth writes these itself from your calendar, deadlines and day.").font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section("Sound") {
+                Toggle("Sound effects", isOn: Binding(get: { container.flags.isOn(.sounds) }, set: { container.flags.set(.sounds, $0); if $0 { SoundFX.shared.play(.success) } }))
+                if container.flags.isOn(.sounds) {
+                    Slider(value: Binding(get: { Double(SoundFX.shared.volume) }, set: { SoundFX.shared.volume = Float($0) }), in: 0.1...1) { editing in
+                        if !editing { SoundFX.shared.play(.coin) }
                     }
-                ))
+                }
+                Text("Follows the silent switch.").font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Privacy") {
-                ForEach([FeatureFlags.Flag.appLock, .faceIDPrivate, .weather]) { flag in
+                ForEach([FeatureFlags.Flag.appLock, .faceIDPrivate, .weather, .updateCheck]) { flag in
                     Toggle(flag.title, isOn: Binding(get: { container.flags.isOn(flag) }, set: { container.flags.set(flag, $0) }))
                 }
-                Text("Everything stays on your phone and in your own iCloud vault. The only network calls: the AI model download and (if on) the weather.")
+                Text("Your data stays on your phone and in your own iCloud vault. Network use: AI model download, weather (if on), update check (if on), place search, and add-on updates from your GitHub repo.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -61,5 +76,26 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+    }
+
+    private func flagBinding(_ flag: FeatureFlags.Flag) -> Binding<Bool> {
+        Binding(get: { container.flags.isOn(flag) }, set: { on in
+            container.flags.set(flag, on)
+            Task {
+                if on { _ = await ReminderScheduler.ensurePermission() }
+                await container.scheduleBriefing()
+            }
+        })
+    }
+
+    private func timeBinding(get: @escaping () -> Int, set: @escaping (Int) -> Void) -> Binding<Date> {
+        Binding(get: {
+            let m = get()
+            return ReminderPlanner.calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: Date()) ?? Date()
+        }, set: { d in
+            let c = ReminderPlanner.calendar.dateComponents([.hour, .minute], from: d)
+            set((c.hour ?? 8) * 60 + (c.minute ?? 0))
+            Task { await container.scheduleBriefing() }
+        })
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UserNotifications
 
 /// Dependency container, passed through the SwiftUI Environment.
 @MainActor
@@ -27,12 +28,14 @@ final class AppContainer {
     let riffs: RiffRecorder
     let places: PlacesReminders
     let persistence: PersistenceService
+    let uniImporter: UniImporter
     let updates = UpdateService()
 
     /// One container for the app and its intents (Siri/Shortcuts run in the app process).
     static let shared = AppContainer()
 
     private(set) var isRefreshing = false
+    private(set) var lastUniImport: UniImporter.Report?
     private(set) var lastRefresh: Date?
 
     init() {
@@ -59,7 +62,8 @@ final class AppContainer {
         self.search = search
         self.ask = AskNinth(models: models, search: search, vault: vault)
         self.journal = JournalService(db: db, vault: vault, models: models)
-        self.uni = UniStore(db: db, calendar: calendar, vault: vault, index: index, creature: creature, models: models)
+        let uni = UniStore(db: db, calendar: calendar, vault: vault, index: index, creature: creature, models: models)
+        self.uni = uni
         self.body = BodyStore(db: db, creature: creature, calendar: calendar, flags: flags)
         let life = FoodMoneyStore(db: db, vault: vault, creature: creature, models: models)
         self.life = life
@@ -71,6 +75,7 @@ final class AppContainer {
         let places = PlacesReminders()
         self.places = places
         self.persistence = PersistenceService(db: db, vault: vault)
+        self.uniImporter = UniImporter(db: db, uni: uni, capture: capture)
 
         // Captures feed the other modules.
         capture.onSaved = { draft, _ in
@@ -110,6 +115,9 @@ final class AppContainer {
         _ = await indexer.sync(io: vault.io)
         await rules.reload()
         await uni.reload()
+        await uni.autoAddSubjectsFromCalendar()
+        lastUniImport = await uniImporter.run()
+        await ClassChangeWatcher.check(upcoming: calendar.upcoming) { [uni] title in uni.subject(matching: title) != nil }
         await uni.syncAttendance()
         await body.reload()
         if body.authorized { await body.sync() }
@@ -131,10 +139,18 @@ final class AppContainer {
         await persistence.backupIfDue()
     }
 
-    func scheduleBriefing() async {
-        guard flags.isOn(.morningBriefing) else { return }
-        let day = Briefing.nextBriefingDay()
-        let input = Briefing.Input(
+    /// Briefing times (minutes after midnight), editable in Settings.
+    var morningBriefingMinutes: Int {
+        get { UserDefaults.standard.object(forKey: "briefing.morning") as? Int ?? 8 * 60 }
+        set { UserDefaults.standard.set(newValue, forKey: "briefing.morning") }
+    }
+    var nightBriefingMinutes: Int {
+        get { UserDefaults.standard.object(forKey: "briefing.night") as? Int ?? 21 * 60 + 30 }
+        set { UserDefaults.standard.set(newValue, forKey: "briefing.night") }
+    }
+
+    private func briefingInput(day: Date) -> Briefing.Input {
+        Briefing.Input(
             day: day,
             events: calendar.upcoming.filter { !$0.isAllDay }.map { e -> (title: String, start: Date, location: String?) in
                 (title: e.title, start: e.start, location: e.location)
@@ -145,7 +161,23 @@ final class AppContainer {
             },
             creatureName: creature.hasStarter ? creature.displayName : nil
         )
-        await Briefing.scheduleNext(input: input)
+    }
+
+    func scheduleBriefing() async {
+        if flags.isOn(.morningBriefing) {
+            let m = morningBriefingMinutes
+            let day = Briefing.nextBriefingDay(hour: m / 60, minute: m % 60)
+            await Briefing.scheduleNext(input: briefingInput(day: day), at: m / 60, minute: m % 60)
+        } else {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Briefing.identifier])
+        }
+        if flags.isOn(.nightBriefing) {
+            let n = nightBriefingMinutes
+            let target = Briefing.nextNightTarget(hour: n / 60, minute: n % 60)
+            await Briefing.scheduleNight(input: briefingInput(day: target), hour: n / 60, minute: n % 60)
+        } else {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Briefing.nightIdentifier])
+        }
     }
 
     /// Next class within the hour → Live Activity countdown.

@@ -10,24 +10,26 @@ struct UniView: View {
     @State private var scanItem: PhotosPickerItem?
     @State private var scanned: [CaptureDraft]?
     @State private var scanning = false
+    @State private var pickingFolder = false
+    @State private var folderError: String?
 
     var body: some View {
         let uni = container.uni
         Dashboard {
+            importCard
             if let chapter = uni.currentChapter {
                 chapterHeader(chapter)
+                if !ClassChangeWatcher.recentChanges.isEmpty { changesCard }
+                NavigationLink { TimetableGridView() } label: {
+                    Label("Open week timetable", systemImage: "calendar.day.timeline.left").font(.subheadline.weight(.semibold))
+                }
                 timetable
                 if !bosses.isEmpty { bossSection }
                 subjectsSection
                 toolsSection(chapter)
             } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("New chapter?").font(.title2.bold())
-                    Text("Each trimester is a chapter. Set its dates, add your subjects, and Ninth tracks classes, attendance, grades and exams — straight from your calendar.")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    Button("Start a chapter") { showNewChapter = true }.buttonStyle(PixelButtonStyle())
-                }
-                .card(tint: Theme.mind)
+                Button("Or set up a chapter by hand") { showNewChapter = true }
+                    .font(.footnote)
                 if !CalendarService.hasReadAccess {
                     Button("Connect your calendar first") { Task { if await container.calendar.requestAccess() { await container.refresh(force: true) } } }
                         .buttonStyle(PixelButtonStyle(fill: Theme.sky, foreground: Theme.black))
@@ -36,6 +38,16 @@ struct UniView: View {
         }
         .navigationTitle("Uni")
         .sheet(isPresented: $showNewChapter) { NewChapterSheet() }
+        .sheet(isPresented: $pickingFolder) {
+            FolderPicker { result in
+                pickingFolder = false
+                if case .success(let url) = result {
+                    folderError = container.uniImporter.setFolder(url)
+                    Task { await container.refresh(force: true) }
+                } else if case .failure(let e) = result { folderError = e.localizedDescription }
+            }
+            .ignoresSafeArea()
+        }
         .sheet(isPresented: $showAddSubject) { AddSubjectSheet() }
         .sheet(item: Binding(get: { scanned.map { ScanResult(drafts: $0) } }, set: { scanned = $0?.drafts })) { r in
             ScanProposalsSheet(drafts: r.drafts)
@@ -57,6 +69,41 @@ struct UniView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var importCard: some View {
+        if let name = container.uniImporter.folderName {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Reading “\(name)”", systemImage: "folder.badge.gearshape").font(.subheadline.weight(.semibold))
+                if let r = container.lastUniImport, r.files > 0 {
+                    Text("Just read \(r.files) file(s): \(r.subjects) subject(s), \(r.assessments) assessment(s), \(r.deadlines) deadline(s).")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("New files there are picked up automatically.").font(.caption).foregroundStyle(.secondary)
+                }
+                Button("Change folder") { pickingFolder = true }.font(.caption)
+            }
+            .card()
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Link your trimester folder").font(.title2.bold())
+                Text("Pick the iCloud folder with your uni files once. Ninth reads every PDF, slide, doc and screenshot, creates your subjects, assessments and deadlines, and keeps checking for new files — every trimester.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button { pickingFolder = true } label: { Label("Choose folder", systemImage: "folder") }
+                    .buttonStyle(PixelButtonStyle(fill: Theme.mind))
+                if let folderError { Text(folderError).font(.caption).foregroundStyle(Theme.rose) }
+            }
+            .card(tint: Theme.mind)
+        }
+    }
+
+    private var changesCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Timetable changes", systemImage: "exclamationmark.arrow.circlepath").font(.headline).foregroundStyle(Theme.orange)
+            ForEach(ClassChangeWatcher.recentChanges.prefix(4), id: \.self) { Text($0).font(.caption) }
+        }
+        .card(tint: Theme.orange)
     }
 
     private func chapterHeader(_ c: Chapter) -> some View {

@@ -162,12 +162,14 @@ struct LivingCreatureView: View {
         tapCount += 1
         say(CreatureQuips.tap(lineID: lineID, mood: mood, count: tapCount))
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        SoundFX.shared.play(.pop)
     }
 
     private func petted() {
         petStart = Date()
         say(CreatureQuips.pet(lineID: lineID))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        SoundFX.shared.play(.success)
         onPet?()
     }
 

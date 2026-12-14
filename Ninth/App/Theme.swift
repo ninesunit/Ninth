@@ -155,5 +155,6 @@ struct PixelButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.07), value: pressed)
             .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
+            .onChange(of: pressed) { _, now in if now { SoundFX.shared.play(.tap) } }
     }
 }

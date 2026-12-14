@@ -45,7 +45,8 @@ actor NoteIndexer {
             }
         }
 
-        let gone = Set(known.keys).subtracting(paths)
+        // "@…" paths are indexed files from outside the vault (e.g. the uni folder): not ours to prune.
+        let gone = Set(known.keys.filter { !$0.hasPrefix("@") }).subtracting(paths)
         if !gone.isEmpty {
             _ = try? await db.writer.write { db in
                 try NoteRecord.filter(keys: Array(gone)).deleteAll(db)

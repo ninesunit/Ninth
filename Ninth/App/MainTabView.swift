@@ -27,6 +27,7 @@ struct MainTabView: View {
                 .tag(Tab.more)
         }
         .sensoryFeedback(.selection, trigger: tab)
+        .onChange(of: tab) { _, _ in SoundFX.shared.play(.tick) }
     }
 }
 
