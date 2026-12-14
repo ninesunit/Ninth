@@ -19,8 +19,8 @@ struct MainTabView: View {
             NavigationStack { UniView() }
                 .tabItem { Label("Uni", systemImage: "graduationcap") }
                 .tag(Tab.uni)
-            NavigationStack { BodyView() }
-                .tabItem { Label("Body", systemImage: "figure.run") }
+            NavigationStack { TrainView() }
+                .tabItem { Label("Train", systemImage: "dumbbell") }
                 .tag(Tab.body)
             NavigationStack { MoreView() }
                 .tabItem { Label("More", systemImage: "square.grid.2x2") }

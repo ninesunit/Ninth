@@ -29,6 +29,8 @@ final class AppContainer {
     let places: PlacesReminders
     let persistence: PersistenceService
     let uniImporter: UniImporter
+    let gym: GymStore
+    let runs: RunTracker
     let updates = UpdateService()
 
     /// One container for the app and its intents (Siri/Shortcuts run in the app process).
@@ -76,6 +78,8 @@ final class AppContainer {
         self.places = places
         self.persistence = PersistenceService(db: db, vault: vault)
         self.uniImporter = UniImporter(db: db, uni: uni, capture: capture)
+        self.gym = GymStore(db: db, vault: vault, creature: creature, rules: rules, flags: flags)
+        self.runs = RunTracker(db: db, vault: vault, creature: creature, rules: rules, flags: flags)
 
         // Captures feed the other modules.
         capture.onSaved = { draft, _ in

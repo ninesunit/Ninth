@@ -31,7 +31,6 @@ struct BodyView: View {
             }
             .buttonStyle(.plain)
         }
-        .navigationTitle("Body")
         .refreshable { await body.sync() }
         .task { if body.authorized && body.lastSync == nil { await body.sync() } }
     }

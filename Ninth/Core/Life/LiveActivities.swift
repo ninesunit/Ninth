@@ -4,10 +4,10 @@ import ActivityKit
 /// Starts/updates/ends Ninth's Live Activities. Feature-flagged; failures are logged, never fatal.
 @MainActor
 enum LiveActivities {
-    static func start(kind: NinthActivityAttributes.Kind, title: String, subtitle: String, start: Date, end: Date, sprite: String, accent: UInt32, enabled: Bool) {
+    static func start(kind: NinthActivityAttributes.Kind, title: String, subtitle: String, start: Date, end: Date, sprite: String, accent: UInt32, enabled: Bool, countsUp: Bool = false) {
         guard enabled, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         Self.end(kind: kind)
-        let state = NinthActivityAttributes.ContentState(title: title, subtitle: subtitle, start: start, end: end, sprite: sprite, accentHex: accent)
+        let state = NinthActivityAttributes.ContentState(title: title, subtitle: subtitle, start: start, end: end, sprite: sprite, accentHex: accent, countsUp: countsUp)
         do {
             _ = try Activity.request(attributes: NinthActivityAttributes(kind: kind),
                                      content: .init(state: state, staleDate: end.addingTimeInterval(600)))
@@ -25,6 +25,20 @@ enum LiveActivities {
     nonisolated static func endAll(_ kind: NinthActivityAttributes.Kind) async {
         for activity in Activity<NinthActivityAttributes>.activities where activity.attributes.kind == kind {
             await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
+    /// Updates the text of a running activity (e.g. run distance), off the main actor.
+    static func update(kind: NinthActivityAttributes.Kind, title: String, subtitle: String) {
+        Task.detached { await updateAll(kind, title, subtitle) }
+    }
+
+    nonisolated static func updateAll(_ kind: NinthActivityAttributes.Kind, _ title: String, _ subtitle: String) async {
+        for activity in Activity<NinthActivityAttributes>.activities where activity.attributes.kind == kind {
+            var state = activity.content.state
+            state.title = title
+            state.subtitle = subtitle
+            await activity.update(.init(state: state, staleDate: nil))
         }
     }
 

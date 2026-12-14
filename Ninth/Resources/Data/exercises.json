@@ -1,0 +1,749 @@
+{
+ "version": 1,
+ "exercises": [
+  {
+   "id": "bench-press-barbell",
+   "name": "Bench Press (Barbell)",
+   "muscle": "chest",
+   "secondary": "triceps,shoulders",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "incline-bench-press-barbell",
+   "name": "Incline Bench Press (Barbell)",
+   "muscle": "chest",
+   "secondary": "shoulders,triceps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "decline-bench-press-barbell",
+   "name": "Decline Bench Press (Barbell)",
+   "muscle": "chest",
+   "secondary": "triceps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "bench-press-dumbbell",
+   "name": "Bench Press (Dumbbell)",
+   "muscle": "chest",
+   "secondary": "triceps,shoulders",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "incline-bench-press-dumbbell",
+   "name": "Incline Bench Press (Dumbbell)",
+   "muscle": "chest",
+   "secondary": "shoulders",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "chest-fly-dumbbell",
+   "name": "Chest Fly (Dumbbell)",
+   "muscle": "chest",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "chest-press-machine",
+   "name": "Chest Press (Machine)",
+   "muscle": "chest",
+   "secondary": "triceps",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "pec-deck-machine",
+   "name": "Pec Deck (Machine)",
+   "muscle": "chest",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "cable-crossover",
+   "name": "Cable Crossover",
+   "muscle": "chest",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "chest-dip",
+   "name": "Chest Dip",
+   "muscle": "chest",
+   "secondary": "triceps",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "push-up",
+   "name": "Push Up",
+   "muscle": "chest",
+   "secondary": "triceps,shoulders",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "deadlift-barbell",
+   "name": "Deadlift (Barbell)",
+   "muscle": "back",
+   "secondary": "hamstrings,glutes",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "bent-over-row-barbell",
+   "name": "Bent Over Row (Barbell)",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "pendlay-row",
+   "name": "Pendlay Row",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "lat-pulldown-cable",
+   "name": "Lat Pulldown (Cable)",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "seated-cable-row",
+   "name": "Seated Cable Row",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "single-arm-row-dumbbell",
+   "name": "Single Arm Row (Dumbbell)",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "t-bar-row",
+   "name": "T-Bar Row",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "chest-supported-row-machine",
+   "name": "Chest Supported Row (Machine)",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "straight-arm-pulldown",
+   "name": "Straight Arm Pulldown",
+   "muscle": "back",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "rack-pull",
+   "name": "Rack Pull",
+   "muscle": "back",
+   "secondary": "traps",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "back-extension",
+   "name": "Back Extension",
+   "muscle": "back",
+   "secondary": "glutes",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "pull-up",
+   "name": "Pull Up",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "chin-up",
+   "name": "Chin Up",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "assisted-pull-up-machine",
+   "name": "Assisted Pull Up (Machine)",
+   "muscle": "back",
+   "secondary": "biceps",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "overhead-press-barbell",
+   "name": "Overhead Press (Barbell)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "shoulder-press-dumbbell",
+   "name": "Shoulder Press (Dumbbell)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "arnold-press",
+   "name": "Arnold Press",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "shoulder-press-machine",
+   "name": "Shoulder Press (Machine)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "lateral-raise-dumbbell",
+   "name": "Lateral Raise (Dumbbell)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "lateral-raise-cable",
+   "name": "Lateral Raise (Cable)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "front-raise-dumbbell",
+   "name": "Front Raise (Dumbbell)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "rear-delt-fly-dumbbell",
+   "name": "Rear Delt Fly (Dumbbell)",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "reverse-pec-deck",
+   "name": "Reverse Pec Deck",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "face-pull",
+   "name": "Face Pull",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "upright-row",
+   "name": "Upright Row",
+   "muscle": "shoulders",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "shrug-dumbbell",
+   "name": "Shrug (Dumbbell)",
+   "muscle": "traps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "shrug-barbell",
+   "name": "Shrug (Barbell)",
+   "muscle": "traps",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "bicep-curl-barbell",
+   "name": "Bicep Curl (Barbell)",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "bicep-curl-dumbbell",
+   "name": "Bicep Curl (Dumbbell)",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "hammer-curl",
+   "name": "Hammer Curl",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "preacher-curl",
+   "name": "Preacher Curl",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "incline-curl-dumbbell",
+   "name": "Incline Curl (Dumbbell)",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "cable-curl",
+   "name": "Cable Curl",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "ez-bar-curl",
+   "name": "EZ Bar Curl",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "concentration-curl",
+   "name": "Concentration Curl",
+   "muscle": "biceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "tricep-pushdown-cable",
+   "name": "Tricep Pushdown (Cable)",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "overhead-tricep-extension-cable",
+   "name": "Overhead Tricep Extension (Cable)",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "skull-crusher",
+   "name": "Skull Crusher",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "close-grip-bench-press",
+   "name": "Close Grip Bench Press",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "tricep-extension-dumbbell",
+   "name": "Tricep Extension (Dumbbell)",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "tricep-dip",
+   "name": "Tricep Dip",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "tricep-kickback",
+   "name": "Tricep Kickback",
+   "muscle": "triceps",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "wrist-curl",
+   "name": "Wrist Curl",
+   "muscle": "forearms",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "squat-barbell",
+   "name": "Squat (Barbell)",
+   "muscle": "quads",
+   "secondary": "glutes,hamstrings",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "front-squat",
+   "name": "Front Squat",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "leg-press",
+   "name": "Leg Press",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "hack-squat",
+   "name": "Hack Squat",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "goblet-squat",
+   "name": "Goblet Squat",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "name": "Bulgarian Split Squat",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "lunge-dumbbell",
+   "name": "Lunge (Dumbbell)",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "walking-lunge",
+   "name": "Walking Lunge",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "leg-extension",
+   "name": "Leg Extension",
+   "muscle": "quads",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "romanian-deadlift-barbell",
+   "name": "Romanian Deadlift (Barbell)",
+   "muscle": "hamstrings",
+   "secondary": "glutes,back",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "romanian-deadlift-dumbbell",
+   "name": "Romanian Deadlift (Dumbbell)",
+   "muscle": "hamstrings",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "lying-leg-curl",
+   "name": "Lying Leg Curl",
+   "muscle": "hamstrings",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "seated-leg-curl",
+   "name": "Seated Leg Curl",
+   "muscle": "hamstrings",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "hip-thrust-barbell",
+   "name": "Hip Thrust (Barbell)",
+   "muscle": "glutes",
+   "secondary": "hamstrings",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "glute-bridge",
+   "name": "Glute Bridge",
+   "muscle": "glutes",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "hip-abduction-machine",
+   "name": "Hip Abduction (Machine)",
+   "muscle": "glutes",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "cable-kickback",
+   "name": "Cable Kickback",
+   "muscle": "glutes",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "standing-calf-raise",
+   "name": "Standing Calf Raise",
+   "muscle": "calves",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "seated-calf-raise",
+   "name": "Seated Calf Raise",
+   "muscle": "calves",
+   "secondary": "",
+   "equipment": "machine",
+   "kind": "weight"
+  },
+  {
+   "id": "step-up",
+   "name": "Step Up",
+   "muscle": "quads",
+   "secondary": "glutes",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  },
+  {
+   "id": "sumo-deadlift",
+   "name": "Sumo Deadlift",
+   "muscle": "glutes",
+   "secondary": "hamstrings,back",
+   "equipment": "barbell",
+   "kind": "weight"
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "duration"
+  },
+  {
+   "id": "crunch",
+   "name": "Crunch",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "hanging-leg-raise",
+   "name": "Hanging Leg Raise",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "cable-crunch",
+   "name": "Cable Crunch",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "cable",
+   "kind": "weight"
+  },
+  {
+   "id": "russian-twist",
+   "name": "Russian Twist",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "ab-wheel",
+   "name": "Ab Wheel",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "side-plank",
+   "name": "Side Plank",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "duration"
+  },
+  {
+   "id": "dead-bug",
+   "name": "Dead Bug",
+   "muscle": "core",
+   "secondary": "",
+   "equipment": "bodyweight",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "treadmill-run",
+   "name": "Treadmill Run",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "incline-walk",
+   "name": "Incline Walk",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "stationary-bike",
+   "name": "Stationary Bike",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "rowing-machine",
+   "name": "Rowing Machine",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "elliptical",
+   "name": "Elliptical",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "stair-climber",
+   "name": "Stair Climber",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "cardio"
+  },
+  {
+   "id": "jump-rope",
+   "name": "Jump Rope",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "duration"
+  },
+  {
+   "id": "burpee",
+   "name": "Burpee",
+   "muscle": "cardio",
+   "secondary": "",
+   "equipment": "other",
+   "kind": "bodyweight"
+  },
+  {
+   "id": "kettlebell-swing",
+   "name": "Kettlebell Swing",
+   "muscle": "full body",
+   "secondary": "",
+   "equipment": "kettlebell",
+   "kind": "weight"
+  },
+  {
+   "id": "farmer-s-walk",
+   "name": "Farmer's Walk",
+   "muscle": "full body",
+   "secondary": "",
+   "equipment": "dumbbell",
+   "kind": "weight"
+  }
+ ]
+}

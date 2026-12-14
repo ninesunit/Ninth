@@ -15,7 +15,7 @@ struct NinthLiveActivity: Widget {
                     if !s.subtitle.isEmpty { Text(s.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 Spacer()
-                Text(timerInterval: Date()...max(Date(), s.end), countsDown: true)
+                timer(s)
                     .monospacedDigit()
                     .font(.title2.bold())
                     .frame(width: 84, alignment: .trailing)
@@ -34,12 +34,12 @@ struct NinthLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(timerInterval: Date()...max(Date(), s.end), countsDown: true).monospacedDigit().frame(width: 64)
+                    timer(s).monospacedDigit().frame(width: 64)
                 }
             } compactLeading: {
                 sprite(s.sprite, size: 22)
             } compactTrailing: {
-                Text(timerInterval: Date()...max(Date(), s.end), countsDown: true).monospacedDigit().frame(width: 48)
+                timer(s).monospacedDigit().frame(width: 48)
                     .foregroundStyle(Color(hex: s.accentHex))
             } minimal: {
                 sprite(s.sprite, size: 20)
@@ -47,11 +47,21 @@ struct NinthLiveActivity: Widget {
         }
     }
 
+    @ViewBuilder
+    private func timer(_ s: NinthActivityAttributes.ContentState) -> some View {
+        if s.countsUp == true {
+            Text(timerInterval: s.start...Date.distantFuture, countsDown: false)
+        } else {
+            Text(timerInterval: Date()...max(Date(), s.end), countsDown: true)
+        }
+    }
+
     private func label(_ kind: NinthActivityAttributes.Kind) -> String {
         switch kind {
         case .nextClass: "NEXT CLASS"
         case .focus: "FOCUS"
-        case .jog: "JOG"
+        case .jog: "RUN"
+        case .rest: "REST"
         }
     }
 

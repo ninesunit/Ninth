@@ -174,8 +174,108 @@ final class AppDatabase: Sendable {
                 t.column("dismissed", .boolean).notNull().defaults(to: false)
             }
         }
+        m.registerMigration("v2-train") { db in
+            try db.create(table: "customExercise") { t in
+                t.primaryKey("id", .text)
+                t.column("json", .blob).notNull()
+            }
+            try db.create(table: "routine") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("name", .text).notNull()
+                t.column("program", .text)
+                t.column("position", .integer).notNull().defaults(to: 0)
+                t.column("items", .blob).notNull()          // JSON [RoutineItem]
+            }
+            try db.create(table: "gymSession") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("name", .text).notNull()
+                t.column("start", .datetime).notNull().indexed()
+                t.column("end", .datetime)
+                t.column("routineID", .integer)
+                t.column("volume", .double).notNull().defaults(to: 0)
+                t.column("source", .text).notNull().defaults(to: "ninth")
+                t.column("healthSaved", .boolean).notNull().defaults(to: false)
+            }
+            try db.create(table: "gymSet") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("sessionID", .integer).notNull().indexed().references("gymSession", onDelete: .cascade)
+                t.column("exerciseID", .text).notNull().indexed()
+                t.column("idx", .integer).notNull()
+                t.column("weight", .double).notNull()
+                t.column("reps", .integer).notNull()
+                t.column("seconds", .integer)
+                t.column("isWarmup", .boolean).notNull().defaults(to: false)
+                t.column("isPR", .boolean).notNull().defaults(to: false)
+                t.column("at", .datetime).notNull()
+            }
+            try db.create(table: "run") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("start", .datetime).notNull().indexed()
+                t.column("seconds", .double).notNull()
+                t.column("meters", .double).notNull()
+                t.column("elevationGain", .double).notNull().defaults(to: 0)
+                t.column("route", .blob)                    // JSON [RunPoint]
+                t.column("splits", .blob)                   // JSON [Double]
+                t.column("healthSaved", .boolean).notNull().defaults(to: false)
+            }
+        }
         return m
     }
+}
+
+struct RoutineRecord: Codable, FetchableRecord, MutablePersistableRecord, Sendable, Identifiable, Hashable {
+    static let databaseTableName = "routine"
+    var id: Int64?
+    var name: String
+    var program: String?
+    var position: Int = 0
+    var items: Data
+    mutating func didInsert(_ inserted: InsertionSuccess) { id = inserted.rowID }
+    var decoded: [RoutineItem] { (try? JSONDecoder().decode([RoutineItem].self, from: items)) ?? [] }
+}
+
+struct GymSession: Codable, FetchableRecord, MutablePersistableRecord, Sendable, Identifiable, Hashable {
+    static let databaseTableName = "gymSession"
+    var id: Int64?
+    var name: String
+    var start: Date
+    var end: Date?
+    var routineID: Int64?
+    var volume: Double = 0
+    var source: String = "ninth"
+    var healthSaved: Bool = false
+    mutating func didInsert(_ inserted: InsertionSuccess) { id = inserted.rowID }
+}
+
+struct GymSet: Codable, FetchableRecord, MutablePersistableRecord, Sendable, Identifiable, Hashable {
+    static let databaseTableName = "gymSet"
+    var id: Int64?
+    var sessionID: Int64
+    var exerciseID: String
+    var idx: Int
+    var weight: Double
+    var reps: Int
+    var seconds: Int?
+    var isWarmup: Bool = false
+    var isPR: Bool = false
+    var at: Date
+    mutating func didInsert(_ inserted: InsertionSuccess) { id = inserted.rowID }
+}
+
+struct RunRecord: Codable, FetchableRecord, MutablePersistableRecord, Sendable, Identifiable, Hashable {
+    static let databaseTableName = "run"
+    var id: Int64?
+    var start: Date
+    var seconds: Double
+    var meters: Double
+    var elevationGain: Double = 0
+    var route: Data?
+    var splits: Data?
+    var healthSaved: Bool = false
+    mutating func didInsert(_ inserted: InsertionSuccess) { id = inserted.rowID }
+    var points: [TrainMath.RunPoint] { route.flatMap { try? JSONDecoder().decode([TrainMath.RunPoint].self, from: $0) } ?? [] }
+    var splitTimes: [Double] { splits.flatMap { try? JSONDecoder().decode([Double].self, from: $0) } ?? [] }
+    var paceSecondsPerKm: Double { meters > 0 ? seconds / (meters / 1000) : 0 }
 }
 
 // MARK: - Records
