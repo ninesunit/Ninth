@@ -185,8 +185,8 @@ report (Settings › Report a bug) if anything breaks.
 3. Train → Run → start outside for 2 minutes → pause/resume → finish → route map + splits.
 
 ### 3. Uni
-1. Uni → **Link trimester folder** → pick your iCloud folder → subjects + assessments appear.
-2. Uni → Timetable → tap a class → map + directions.
+1. Uni → "Link your trimester folder" → **Choose folder** → pick your iCloud folder → subjects + assessments appear.
+2. Uni → **Open week timetable** → tap a class → map + directions.
 
 ### 4. Eat
 1. More → Eat → places near you load by themselves. Try a cuisine chip, $ budget, **Hidden gems**.
