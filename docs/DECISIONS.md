@@ -4,6 +4,50 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0010: Desktop pet = Long Distance (for the PC link, Phase 9)
+
+**Context.** CLAUDE.md §15.7. The desktop pet is `ninesunit/long-distance-app`: an Electron app
+(Windows) with a shared pixel-art cat. It runs peer-to-peer over an embedded Tailscale node,
+keeps a local-first store with hybrid-logical-clock writes, and has no server.
+
+**Decision (direction, not built yet).** Ninth does not join that peer-to-peer network
+(no VPN on the phone, no extra network calls). The link goes through the vault instead:
+Ninth writes a small state file (`Ninth/Creature/state.json`) to iCloud Drive, and Long Distance
+reads it through iCloud for Windows. Open questions for Nines before Phase 9: does Ninth's mood
+show only on his PC or on both computers, and does anything flow back to the phone.
+
+---
+
+## 2026-12-14 — ADR-0009: Uni calendar comes from the iPhone Calendar
+
+**Context.** CLAUDE.md §15.6. Nines' eBwise and Outlook calendars already sync into Google
+Calendar and into the iPhone's Calendar app.
+
+**Decision.** Phase 2 reads classes and deadlines through EventKit (the iPhone Calendar), so
+there's no Microsoft login, no Authenticator and no network. Building a timetable from a
+screenshot (OCR) stays as a fallback, not the main path. Phase 2 needs a way to tell which
+calendar is which (classes, eBwise deadlines, personal), picked once in settings.
+
+---
+
+## 2026-12-14 — ADR-0008: Creature and art style
+
+**Context.** CLAUDE.md §15.2 and §15.3.
+
+**Decision.**
+- **Creatures:** creature-collector monsters in the spirit of the games Nines grew up with,
+  but every design and name is original. No Pokémon names, designs or look-alikes (CLAUDE.md §2).
+- **Art:** minimalist 2D pixel art, readable at a glance: small native sprites drawn on a true pixel
+  grid, a small shared palette, a clear dark outline, and integer scaling with nearest-neighbour
+  filtering (never blurry). Long Distance's art pipeline (`scripts/art/pixelize.py`: render →
+  snap to pixel grid → fixed palette → transparent background) is the reference for producing
+  sprites, so both apps can look like the same world.
+
+**Still open:** sprite size and palette, whether the whole UI goes pixel or only the creatures,
+the starter names and concepts (§15.1), the image tool (§15.8).
+
+---
+
 ## 2026-12-13 — ADR-0007: Model integrity check (pinned hash, header fallback)
 
 **Context.** CLAUDE.md asks for a SHA256 check after the model download. The session that
@@ -84,5 +128,5 @@ image tool) are not decided yet.
 Mind/Body/Spark gradient, system colours, and a generated "9" app icon. Everything visual
 goes through `Theme.swift` so the real look is a one-file change.
 
-**Open (ask Nines):** §15.1 starters, §15.2 creature style, §15.3 art style, §15.4 UI vibe,
-§15.6 MMU Outlook in iOS Calendar, §15.7 desktop pet repo, §15.8 image tool.
+**Open (ask Nines):** §15.1 starters, §15.4 UI vibe, §15.8 image tool.
+(§15.2/15.3 → ADR-0008, §15.6 → ADR-0009, §15.7 → ADR-0010.)

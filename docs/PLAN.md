@@ -32,8 +32,15 @@
 2. Based on the probe: record what FlareStore grants (App Group, HealthKit, memory limit,
    Live Activities) in `docs/DECISIONS.md`, adjust feature flags.
 3. Create `main` from this branch, then tag `v0.1.0` (GitHub Release with the IPA).
-4. Phase 1 needs answers to CLAUDE.md §15 items 1–4 (starter names/themes, creature style,
-   art style, UI vibe) before the creature + Home design work starts.
+4. Before the creature and Home design work in Phase 1: starter names/concepts (§15.1), UI vibe
+   (§15.4), sprite size + palette. Creature style, art style and the calendar source are decided
+   (ADR-0008, ADR-0009).
+
+## Ideas waiting for Nines' OK
+
+- **Assistant → Ninth via Google Calendar.** An assistant that can read email and write to Google
+  Calendar could put deadlines it finds onto a dedicated "Ninth" calendar; that syncs to the iPhone and Ninth picks it up through EventKit, turning each one into
+  a reminder ladder or quest. No API keys, no network code in Ninth.
 
 ## Notes from the CI bring-up
 
@@ -61,7 +68,7 @@
 | Set | Status |
 |---|---|
 | App icon | placeholder (`Assets-src/app-icon-placeholder`) |
-| Starters × stages | not started — waiting on §15.1–3 |
+| Starters × stages | not started — style decided (ADR-0008), names/concepts waiting on §15.1 |
 | Moods, widget backgrounds, badges, boss icons | not started |
 
 ## Release notes
