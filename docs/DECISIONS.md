@@ -4,6 +4,18 @@ Newest first. Format: context → decision → consequences.
 
 ---
 
+## 2026-12-14 — ADR-0015: Automatic test releases
+
+**Context.** Getting the IPA from Actions artifacts on a phone means Safari, a zip and unzipping.
+
+**Decision.** `build.yml` has a `test-release` job: every successful build from a push (or a manual
+run) publishes a GitHub **pre-release** tagged `v<version>-beta.<run number>` with both IPAs and
+notes (latest change + the PLAN release notes). Pull-request runs and tag builds don't. Only the 5
+newest test releases are kept (older ones and their tags are deleted). `release.yml` ignores
+`-beta.` tags; real phase releases stay `v0.1.0`, `v0.2.0`, …
+
+---
+
 ## 2026-12-14 — ADR-0014: Phase 1 build order and the on-phone vault
 
 **Decision.**

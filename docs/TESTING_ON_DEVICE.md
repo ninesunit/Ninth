@@ -3,16 +3,22 @@
 Every build: install, run the checklist for the current phase, then send Claude either
 screenshots or a bug report (Ninth › Report a bug → paste).
 
-## Getting a build
+## Getting a build (easiest: Releases)
 
-**Tagged release (easiest):** on your iPhone open
-`github.com/ninesunit/Ninth/releases`, download `Ninth-<version>-<sha>.ipa`, then
-*Share › FlareStore* (or open it from FlareStore's import).
+Every time Claude updates the app and CI goes green, a **test release** appears automatically.
 
-**Any branch build:** GitHub › Actions › latest green **Build** run › *Artifacts* ›
-`Ninth-ipa` (a zip with two IPAs). Unzip in Files, use the one **without** `-nowidgets`.
+1. On your iPhone open **Safari** → `github.com/ninesunit/Ninth/releases`.
+2. The newest **Ninth x.y.z beta N (abc1234)** is at the top (marked *Pre-release*).
+3. Under **Assets**, tap `Ninth-x.y.z-abc1234.ipa` → **Download**.
+4. **Files › Downloads** → long-press the `.ipa` → **Share › FlareStore** (or import it from inside
+   FlareStore) → install. Installing over the old Ninth keeps your data.
+5. If FlareStore can't sign it, use the `…-nowidgets.ipa` from the same release and tell Claude.
+6. Check: Ninth › Settings › **Version** ends in the same 7-character code (`abc1234`) as the release.
 
-If FlareStore fails to sign/install, try `…-nowidgets.ipa` and tell Claude which one worked.
+Only the 5 newest test releases are kept. Real phase releases (`v0.1.0`, `v0.2.0`…) stay forever.
+
+**Backup route** (if a release is missing): Safari → repo → **Actions** → newest green **Build** →
+**Artifacts** → `Ninth-ipa` (a zip with both IPAs; tap it in Files to unzip).
 
 ---
 

@@ -31,6 +31,9 @@ jobs:
     timeout-minutes: 60
     outputs:
       ipa_name: ${{ steps.package.outputs.ipa_name }}
+      marketing: ${{ steps.version.outputs.marketing }}
+      build_number: ${{ steps.version.outputs.build_number }}
+      short_sha: ${{ steps.version.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v4
 
@@ -163,3 +166,57 @@ jobs:
           name: build-logs
           path: build/*.log
           retention-days: 7
+
+  # Every successful build from a push (or a manual run) becomes a GitHub pre-release with
+  # the IPA attached, so Nines can grab it straight from the Releases page on his phone.
+  # Pull-request runs and tag builds (release.yml) don't make test releases.
+  test-release:
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: v${{ needs.build.outputs.marketing }}-beta.${{ needs.build.outputs.build_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ninth-ipa
+          path: dist
+
+      - name: Release notes
+        run: |
+          {
+            echo "**Test build** of \`${GITHUB_REF_NAME}\` at \`${{ needs.build.outputs.short_sha }}\` — $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "**Install:** on your iPhone tap \`${{ needs.build.outputs.ipa_name }}\` below, then open it in FlareStore (Share › FlareStore). If FlareStore can't sign it, use the \`-nowidgets\` IPA instead."
+            echo
+            echo "**Latest change:**"
+            git log -1 --format='%s%n%n%b' | sed '/^Co-Authored-By:/d;/^Claude-Session:/d'
+            echo
+            awk '/<!-- release-notes:start -->/{f=1;next}/<!-- release-notes:end -->/{f=0}f' docs/PLAN.md
+          } > notes.md
+          cat notes.md
+
+      - name: Publish pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Ninth ${{ needs.build.outputs.marketing }} beta ${{ needs.build.outputs.build_number }} (${{ needs.build.outputs.short_sha }})
+          body_path: notes.md
+          files: dist/*.ipa
+          prerelease: true
+          make_latest: false
+
+      - name: Keep only the 5 newest test releases
+        run: |
+          gh release list --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-beta\\.")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
+          | while read -r tag; do
+              echo "Deleting old test release $tag"
+              gh release delete "$tag" --yes --cleanup-tag
+            done

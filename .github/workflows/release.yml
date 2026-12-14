@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-beta.*"]   # beta tags come from build.yml's test releases
 
 permissions:
   contents: write
